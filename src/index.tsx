@@ -1,3 +1,4 @@
+import { useFsViaModuleImport, StorageName } from '@src/lib/fs-zds'
 import { AppStreamProvider } from '@src/AppState'
 import ReactDOM from 'react-dom/client'
 import toast, { Toaster } from 'react-hot-toast'
@@ -16,8 +17,18 @@ import reportWebVitals from '@src/reportWebVitals'
 import monkeyPatchForBrowserTranslation from '@src/lib/monkeyPatchBrowserTranslate'
 import { app, AppContext } from '@src/lib/boot'
 
+// Earliest as possible, configure the fs layer.
+// In the future we can have the user switch between them at run-time, but
+// for now, there is no intention.
+let fsModulePromise
+if (window.electron) {
+  fsModulePromise = useFsViaModuleImport({ type: StorageName.ElectronFS, options: {} })
+} else {
+  fsModulePromise = useFsViaModuleImport({ type: StorageName.OPFS, options: {} })
+}
+
 // Here's the entry-point for the whole app 🚀
-launchApp(app)
+fsModulePromise.then(() => launchApp(app))
 
 /** The initialization sequence for this app */
 function launchApp(app: App) {

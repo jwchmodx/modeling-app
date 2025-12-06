@@ -98,7 +98,7 @@ export const useDefaultAreaLibrary = () => {
           },
         },
         files: {
-          hide: () => !isDesktop(),
+          hide: () => false,
           shortcut: 'Shift + F',
           Component: ProjectExplorerPane,
           useNotifications() {

@@ -17,7 +17,6 @@ import ModelingPageProvider from '@src/components/ModelingPageProvider'
 import { NetworkContext } from '@src/hooks/useNetworkContext'
 import { useNetworkStatus } from '@src/hooks/useNetworkStatus'
 import { coreDump } from '@src/lang/wasm'
-import { ASK_TO_OPEN_QUERY_PARAM } from '@src/lib/constants'
 import { CoreDumpManager } from '@src/lib/coredump'
 import useHotkeyWrapper from '@src/lib/hotkeyWrapper'
 import { isDesktop } from '@src/lib/isDesktop'
@@ -64,13 +63,6 @@ export const Router = () => {
               errorElement: <ErrorPage />,
               loader: async ({ request }) => {
                 const url = new URL(request.url)
-                const searchParams = new URLSearchParams(url.search)
-
-                if (searchParams.has(ASK_TO_OPEN_QUERY_PARAM)) {
-                  return redirect(PATHS.FILE +
-                    '/%2F' + (url.search || ''))
-                }
-
                 return redirect(PATHS.HOME + (url.search || ''))
               },
             },

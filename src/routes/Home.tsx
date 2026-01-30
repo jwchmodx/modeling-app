@@ -517,7 +517,8 @@ function ProjectGrid({
 
   return (
     <section data-testid="home-section" {...rest}>
-      {(state.matches(SystemIOMachineStates.readingFolders) || projects === undefined) ? (
+      {state.matches(SystemIOMachineStates.readingFolders) ||
+      projects === undefined ? (
         <Loading isDummy={true}>Loading your Projects...</Loading>
       ) : (
         <>

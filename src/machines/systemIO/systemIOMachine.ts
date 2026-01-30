@@ -738,9 +738,11 @@ export const systemIOMachine = setup({
       on: {
         // on can be an action
         [SystemIOMachineEvents.resetFolders]: {
-          actions: [assign({
-            folders: undefined,
-          })],
+          actions: [
+            assign({
+              folders: undefined,
+            }),
+          ],
         },
         [SystemIOMachineEvents.readFoldersFromProjectDirectory]: {
           target: SystemIOMachineStates.readingFolders,

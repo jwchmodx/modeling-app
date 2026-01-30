@@ -121,6 +121,7 @@ export function OpenedProject() {
   // Handle our project folder disappearing (Go back to Projects listing)
   useEffect(() => {
     if (
+      projects &&
       projects.every((p) => p.name !== projectName) &&
       [
         SystemIOMachineStates.creatingProject,

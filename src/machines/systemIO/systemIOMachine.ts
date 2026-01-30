@@ -44,6 +44,9 @@ export const systemIOMachine = setup({
     input: {} as SystemIOInput,
     events: {} as
       | {
+          type: SystemIOMachineEvents.resetFolders
+        }
+      | {
           type: SystemIOMachineEvents.readFoldersFromProjectDirectory
         }
       | {
@@ -377,8 +380,7 @@ export const systemIOMachine = setup({
   actors: {
     [SystemIOMachineActors.readFoldersFromProjectDirectory]: fromPromise(
       async ({ input: context }: { input: SystemIOContext }) => {
-        const folders: Project[] = []
-        return folders
+        return undefined
       }
     ),
     [SystemIOMachineActors.createProject]: fromPromise(
@@ -708,7 +710,7 @@ export const systemIOMachine = setup({
   // To be the absolute root of someones computer we should take the string of path.resolve() in node.js which is different for each OS
   context: ({ input }) => ({
     ...input,
-    folders: [],
+    folders: undefined,
     defaultProjectFolderName: DEFAULT_PROJECT_NAME,
     projectDirectoryPath: NO_PROJECT_DIRECTORY,
     hasListedProjects: false,
@@ -735,6 +737,11 @@ export const systemIOMachine = setup({
     [SystemIOMachineStates.idle]: {
       on: {
         // on can be an action
+        [SystemIOMachineEvents.resetFolders]: {
+          actions: [assign({
+            folders: undefined,
+          })],
+        },
         [SystemIOMachineEvents.readFoldersFromProjectDirectory]: {
           target: SystemIOMachineStates.readingFolders,
         },

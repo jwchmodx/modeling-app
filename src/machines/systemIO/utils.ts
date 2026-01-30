@@ -80,6 +80,7 @@ export enum SystemIOMachineEvents {
   readFoldersFromProjectDirectory = 'read folders from project directory',
   done_readFoldersFromProjectDirectory = donePrefix +
     'read folders from project directory',
+  resetFolders = 'reset folders',
   setProjectDirectoryPath = 'set project directory path',
   navigateToProject = 'navigate to project',
   navigateToFile = 'navigate to file',
@@ -155,7 +156,7 @@ export type SystemIOInput = {
 
 export type SystemIOContext = SystemIOInput & {
   /** Only store folders under the projectDirectory, do not maintain folders outside this directory */
-  folders: Project[]
+  folders?: Project[]
   /** For this machines runtime, this is the default string when creating a project
    * A project is defined by creating a folder at the one level below the working project directory */
   defaultProjectFolderName: string

@@ -179,13 +179,20 @@ export const fileLoader =
 
 // Loads the settings and by extension the projects in the default directory
 // and returns them to the Home route, along with any errors that occurred
+
+// Should also clear currently loaded projects in SystemIO. They may be stale.
 export const homeLoader =
   ({
     settingsActor,
+    systemIOActor,
   }: {
-    settingsActor: SettingsActorType
+    settingsActor: SettingsActorType,
+    systemIOActor: SystemIOActor,
   }): LoaderFunction =>
   async ({ request }): Promise<HomeLoaderData | Response> => {
+    systemIOActor.send({
+      type: SystemIOMachineEvents.resetFolders
+    })
     settingsActor.send({
       type: 'clear.project',
     })

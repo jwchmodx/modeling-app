@@ -495,7 +495,7 @@ function HomeHeader({
 
 interface ProjectGridProps extends HTMLProps<HTMLDivElement> {
   searchResults: Project[]
-  projects: Project[]
+  projects: Project[] | undefined
   query: string
   sort: string
   handleRenameProject: (
@@ -517,7 +517,7 @@ function ProjectGrid({
 
   return (
     <section data-testid="home-section" {...rest}>
-      {state.matches(SystemIOMachineStates.readingFolders) ? (
+      {(state.matches(SystemIOMachineStates.readingFolders) || projects === undefined) ? (
         <Loading isDummy={true}>Loading your Projects...</Loading>
       ) : (
         <>
@@ -538,7 +538,7 @@ function ProjectGrid({
               className="p-4 my-8 border border-dashed rounded border-chalkboard-30 dark:border-chalkboard-70"
             >
               No projects found
-              {projects.length === 0
+              {projects !== undefined && projects.length === 0
                 ? ', ready to make your first one?'
                 : ` with the search term "${query}"`}
             </p>

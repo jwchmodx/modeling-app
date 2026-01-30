@@ -115,6 +115,8 @@ export class HomePageFixture {
     await this.projectButtonNew.click()
     await this.projectTextName.fill(projectTitle)
     await this.projectButtonContinue.click()
+
+    await this.page.waitForTimeout(1000)
     await closeOnboardingModalIfPresent(this.page)
   }
 

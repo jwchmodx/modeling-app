@@ -131,7 +131,7 @@ export const Router = () => {
                 </>
               ),
               id: PATHS.HOME,
-              loader: homeLoader({ settingsActor }),
+              loader: homeLoader({ settingsActor, systemIOActor }),
               children: [
                 {
                   index: true,

@@ -205,12 +205,11 @@ export function parentPathRelativeToApplicationDirectory(
  * e.g. document.location.pathname
  */
 export function webSafePathSplit(targetPath: string): string[] {
-  const webSafeSep = path.sep
-  return targetPath.split(webSafeSep)
+  return targetPath.split(path.sep)
 }
 
 export function webSafeJoin(paths: string[]): string {
-  return path.resolve(...paths)
+  return paths.join(path.sep)
 }
 
 /**

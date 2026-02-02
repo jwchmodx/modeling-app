@@ -191,7 +191,7 @@ export const homeLoader =
   }): LoaderFunction =>
   async ({ request }): Promise<HomeLoaderData | Response> => {
     systemIOActor.send({
-      type: SystemIOMachineEvents.resetFolders,
+      type: SystemIOMachineEvents.readFoldersFromProjectDirectory,
     })
     settingsActor.send({
       type: 'clear.project',

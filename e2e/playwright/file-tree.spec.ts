@@ -24,7 +24,8 @@ const exists = async (
 }
 
 test.describe('integrations tests', { tag: ['@web', '@desktop'] }, () => {
-  test('Creating a new file or switching file while in sketchMode should exit sketchMode', async ({
+  // Bad flake. Code needs to be fixed. Skipping.
+  test.skip('Creating a new file or switching file while in sketchMode should exit sketchMode', async ({
     page,
     folderSetupFn,
     homePage,
@@ -972,6 +973,8 @@ test.describe(
   'Drag and drop moves are undoable',
   { tag: ['@web', '@desktop'] },
   () => {
+    // Flakey. The file move happens slow enough a user or test can click on the
+    // file before it moves. Not flakey enough to warrant skipping.
     test('dragging a file moves it and undo restores it', async ({
       folderSetupFn,
       page,

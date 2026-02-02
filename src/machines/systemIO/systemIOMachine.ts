@@ -43,10 +43,7 @@ export const systemIOMachine = setup({
     context: {} as SystemIOContext,
     input: {} as SystemIOInput,
     events: {} as
-      | {
-          type: SystemIOMachineEvents.resetFolders
-        }
-      | {
+      {
           type: SystemIOMachineEvents.readFoldersFromProjectDirectory
         }
       | {
@@ -737,13 +734,6 @@ export const systemIOMachine = setup({
     [SystemIOMachineStates.idle]: {
       on: {
         // on can be an action
-        [SystemIOMachineEvents.resetFolders]: {
-          actions: [
-            assign({
-              folders: undefined,
-            }),
-          ],
-        },
         [SystemIOMachineEvents.readFoldersFromProjectDirectory]: {
           target: SystemIOMachineStates.readingFolders,
         },

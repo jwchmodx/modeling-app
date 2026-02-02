@@ -43,7 +43,7 @@ export const systemIOMachine = setup({
     context: {} as SystemIOContext,
     input: {} as SystemIOInput,
     events: {} as
-      {
+      | {
           type: SystemIOMachineEvents.readFoldersFromProjectDirectory
         }
       | {

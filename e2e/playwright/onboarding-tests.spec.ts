@@ -92,9 +92,7 @@ test.describe('Onboarding tests', { tag: ['@web', '@desktop'] }, () => {
         await toolbar.logoLink.click()
         await expect(homePage.tutorialBtn).not.toBeVisible()
         await homePage.expectState({
-          projectCards: [
-            { title: 'tutorial-project', fileCount: 7 },
-          ],
+          projectCards: [{ title: 'tutorial-project', fileCount: 7 }],
           sortBy: 'last-modified-desc',
         })
       })
@@ -119,9 +117,7 @@ test.describe('Onboarding tests', { tag: ['@web', '@desktop'] }, () => {
         await toolbar.logoLink.click()
         await expect(homePage.tutorialBtn).not.toBeVisible()
         await homePage.expectState({
-          projectCards: [
-            { title: 'tutorial-project', fileCount: 7 },
-          ],
+          projectCards: [{ title: 'tutorial-project', fileCount: 7 }],
           sortBy: 'last-modified-desc',
         })
       })

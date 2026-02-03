@@ -58,14 +58,14 @@ const sharedBulkCreateWorkflow = async ({
     const requestedProjectName = file.requestedProjectName
     const requestedFileName = file.requestedFileName
     const requestedCode = file.requestedCode
-    const folders = input.context.folders
+    const folders = input.context.folders ?? []
 
     let newProjectName = requestedProjectName
 
     if (!newProjectName) {
       newProjectName = getUniqueProjectName(
         input.context.defaultProjectFolderName,
-        input.context.folders
+        folders
       )
     }
 
@@ -127,7 +127,7 @@ const sharedBulkDeleteWorkflow = async ({
     wasmInstance: ModuleType
   }
 }) => {
-  const project = input.context.folders.find(
+  const project = (input.context.folders ?? []).find(
     (f) => f.name === input.requestedProjectName
   )
 
@@ -205,6 +205,10 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
         input: { context: SystemIOContext; requestedProjectName: string }
       }) => {
         const folders = input.context.folders
+        if (!folders) {
+          return Promise.reject(new Error('Projects not loaded yet'))
+        }
+
         const requestedProjectName = input.requestedProjectName
         const uniqueName = getUniqueProjectName(requestedProjectName, folders)
         await createNewProjectDirectory(
@@ -229,6 +233,10 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
         }
       }) => {
         const folders = input.context.folders
+        if (!folders) {
+          return Promise.reject(new Error('Projects not loaded yet'))
+        }
+
         const requestedProjectName = input.requestedProjectName
         const projectName = input.projectName
         let newProjectName: string = requestedProjectName
@@ -301,13 +309,16 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
           input.requestedFileNameWithExtension
         const requestedCode = input.requestedCode
         const folders = input.context.folders
+        if (!folders) {
+          return Promise.reject(new Error('Projects not loaded yet'))
+        }
 
         let newProjectName = requestedProjectName
 
         if (!newProjectName) {
           newProjectName = getUniqueProjectName(
             input.context.defaultProjectFolderName,
-            input.context.folders
+            folders
           )
         }
 

@@ -69,8 +69,6 @@ export const fileLoader =
     const urlObj = new URL(routerData.request.url)
 
     if (!urlObj.pathname.endsWith('/settings')) {
-      const fallbackFile = (await getProjectInfo(projectPath, wasmInstance))
-        .default_file
       let fileExists = true
       if (currentFilePath && fileExists) {
         try {
@@ -81,6 +79,17 @@ export const fileLoader =
           }
         }
       }
+
+      try {
+        await fsZds.stat(projectPath)
+      } catch (e) {
+        if (e === 'ENOENT') {
+          return redirect(PATHS.HOME)
+        }
+      }
+
+      const fallbackFile = (await getProjectInfo(projectPath, wasmInstance))
+        .default_file
 
       // If we are navigating to the project and want to navigate to its
       // default file, redirect to it keeping everything else in the URL the same.
@@ -190,6 +199,11 @@ export const homeLoader =
     systemIOActor: SystemIOActor
   }): LoaderFunction =>
   async ({ request }): Promise<HomeLoaderData | Response> => {
+    // If on web, bump out to root, which will redirect to a project.
+    if (!window.electron) {
+      return redirect(PATHS.INDEX)
+    }
+
     systemIOActor.send({
       type: SystemIOMachineEvents.readFoldersFromProjectDirectory,
     })

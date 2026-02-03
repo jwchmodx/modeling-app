@@ -60,6 +60,7 @@ import { useSingletons } from '@src/lib/boot'
 import type { SettingsType } from '@src/lib/settings/initialSettings'
 import type { systemIOMachine } from '@src/machines/systemIO/systemIOMachine'
 import type { ActorRefFrom } from 'xstate'
+import { waitFor } from 'xstate'
 
 type ReadWriteProjectState = {
   value: boolean
@@ -112,6 +113,27 @@ const Home = () => {
   const location = useLocation()
   const settings = useSettings()
   const onboardingStatus = settings.app.onboardingStatus.current
+
+  useEffect(() => {
+    systemIOActor.send({
+      type: SystemIOMachineEvents.setProjectDirectoryPath,
+      data: {
+        requestedProjectDirectoryPath: settings.app?.projectDirectory?.current,
+      },
+    })
+    void waitFor(systemIOActor, (state) =>
+      state.matches(SystemIOMachineStates.idle)
+    ).then(() => {
+      systemIOActor.send({
+        type: SystemIOMachineEvents.setProjectDirectoryPath,
+        data: {
+          requestedProjectDirectoryPath:
+            settings.app?.projectDirectory?.current,
+        },
+      })
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- TODO: blanket-ignored fix me!
+  }, [settings.app?.projectDirectory?.current])
 
   // Menu listeners
   const cb = (data: WebContentSendPayload) => {
@@ -372,7 +394,7 @@ const Home = () => {
           </ul>
         </aside>
         <ProjectGrid
-          searchResults={searchResults}
+          searchResults={searchResults ?? []}
           projects={projects}
           query={query}
           sort={sort}

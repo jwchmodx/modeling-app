@@ -41,7 +41,7 @@ const ProjectSidebarMenu = ({
     window.electron && window.electron.os.isMac ? 'ml-20' : ''
   return (
     <div className={'!no-underline flex gap-2 ' + trafficLightsOffset}>
-      <div className="relative group/home cursor-pointer">
+      <div className="relative group/home">
         <AppLogoLink project={project} file={file} />
         {isDesktop() && <Tooltip position="bottom-left">Go home</Tooltip>}
       </div>
@@ -70,8 +70,20 @@ function AppLogoLink({
   const { kclManager } = useSingletons()
   const { onProjectClose } = useLspContext()
   const wrapperClassName =
-    "relative group-hover/home:before:outline h-full grid flex-none place-content-center group p-1.5 before:block before:content-[''] before:absolute before:inset-0 before:bottom-1 before:z-[-1] before:bg-primary before:rounded-b-sm"
+    "cursor-pointer relative group-hover/home:before:outline h-full grid flex-none place-content-center group p-1.5 before:block before:content-[''] before:absolute before:inset-0 before:bottom-1 before:z-[-1] before:bg-primary before:rounded-b-sm"
   const logoClassName = 'w-auto h-4 text-chalkboard-10'
+
+  if (!window.electron) {
+    return (
+      <div
+        data-testid="app-logo"
+        className="relative h-full grid flex-none place-content-center group p-1.5 before:block before:content-[''] before:absolute before:inset-0 before:bottom-1 before:z-[-1] before:bg-primary before:rounded-b-sm"
+      >
+        <Logo data-onboarding-id="app-logo" className={logoClassName} />
+        <span className="sr-only">{APP_NAME}</span>
+      </div>
+    )
+  }
 
   return (
     <Link
@@ -257,7 +269,7 @@ function ProjectMenuPopover({
           className="flex items-baseline py-0.5 text-sm gap-1"
           title={breadCrumbTooltip}
         >
-          {project?.name && (
+          {window.electron && project?.name && (
             <>
               <span
                 className="hidden whitespace-nowrap md:block max-w-80 truncate"

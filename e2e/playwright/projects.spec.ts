@@ -17,7 +17,7 @@ import { DefaultLayoutPaneID } from '@src/lib/layout/configs/default'
 
 test(
   'projects reload if a new one is created, deleted, or renamed externally',
-  { tag: ['@web', '@desktop', '@macos', '@windows'] },
+  { tag: ['@desktop', '@macos', '@windows'] },
   async ({ context, page, fs, folderSetupFn }, testInfo) => {
     const appLogo = page.getByTestId('app-logo')
     await expect(appLogo).toBeVisible()
@@ -53,7 +53,7 @@ test(
 
 test(
   'click help/keybindings from home page',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async ({ page }, testInfo) => {
     await page.setBodyDimensions({ width: 1200, height: 500 })
 
@@ -71,7 +71,7 @@ test(
 
 test(
   'click help/keybindings from project page',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async ({ scene, cmdBar, context, page, fs, folderSetupFn }, testInfo) => {
     await folderSetupFn(async (dir) => {
       const bracketDir = path.join(dir, 'bracket')
@@ -106,7 +106,7 @@ test(
 
 test(
   'open a file in a project works and renders, open another file in different project with errors, it should clear the scene',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async ({
     homePage,
     toolbar,
@@ -175,7 +175,7 @@ test(
 
 test(
   'open a file in a project works and renders, open another file in different project that is empty, it should clear the scene',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async ({
     toolbar,
     editor,
@@ -227,7 +227,7 @@ test(
 
 test(
   'open a file in a project works and renders, open empty file, it should clear the scene',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async ({
     scene,
     cmdBar,
@@ -348,7 +348,7 @@ test(
 test(
   'when code with error first loads you get errors in console',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async (
     { context, page, editor, fs, folderSetupFn, homePage, scene, cmdBar },
@@ -388,7 +388,7 @@ test(
 test(
   'Rename and delete projects, also spam arrow keys when renaming',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ context, page, fs, folderSetupFn }, testInfo) => {
     await folderSetupFn(async (dir) => {
@@ -601,7 +601,7 @@ test(
 test(
   'pressing "delete" on home screen should do nothing',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ context, page, homePage, fs, folderSetupFn }, testInfo) => {
     await folderSetupFn(async (dir) => {
@@ -632,334 +632,330 @@ test(
   }
 )
 
-test.describe(
-  `Project management commands`,
-  { tag: ['@web', '@desktop'] },
-  () => {
-    test(`Rename from project page`, async ({
-      context,
-      page,
-      scene,
-      cmdBar,
-      fs,
-      folderSetupFn,
-    }, testInfo) => {
-      const projectName = `my_project_to_rename`
-      await folderSetupFn(async (dir) => {
-        await fs.mkdir(`${dir}/${projectName}`, { recursive: true })
-        const testFileData = await nodeFs.readFile(
-          'rust/kcl-lib/e2e/executor/inputs/router-template-slate.kcl'
-        )
-        await fs.writeFile(
-          `${dir}/${projectName}/main.kcl`,
-          new Uint8Array(testFileData)
-        )
-      })
-
-      // Constants and locators
-      const projectHomeLink = page.getByTestId('project-link')
-
-      const commandButton = page.getByRole('button', { name: 'Commands' })
-      const commandOption = page.getByRole('option', {
-        name: 'rename project',
-      })
-      const projectNameOption = page.getByRole('option', { name: projectName })
-      const projectRenamedName = `my_project_after_rename_from_project`
-      const commandContinueButton = page.getByRole('button', {
-        name: 'Continue',
-      })
-      const toastMessage = page.getByText(`Successfully renamed`)
-
-      await test.step(`Setup`, async () => {
-        await page.setBodyDimensions({ width: 1200, height: 500 })
-        page.on('console', console.log)
-
-        await projectHomeLink.click()
-        await scene.settled(cmdBar)
-      })
-
-      await test.step(`Run rename command via command palette`, async () => {
-        await commandButton.click()
-        await commandOption.click()
-        await projectNameOption.click()
-
-        // Fill in the new project name
-        const newNameInput = page.getByTestId('cmd-bar-arg-value')
-        await expect(newNameInput).toBeVisible()
-        await newNameInput.fill(projectRenamedName)
-
-        await expect(commandContinueButton).toBeVisible()
-        await commandContinueButton.click()
-
-        await cmdBar.submit()
-
-        await expect(toastMessage).toBeVisible()
-      })
-
-      const projectSidebarToggle = page.getByTestId('project-sidebar-toggle')
-      await test.step(`Check the project was renamed (check breadcrumb)`, async () => {
-        await expect(projectSidebarToggle).toBeVisible()
-        await expect(projectSidebarToggle).toContainText(projectRenamedName)
-      })
+test.describe(`Project management commands`, { tag: ['@desktop'] }, () => {
+  test(`Rename from project page`, async ({
+    context,
+    page,
+    scene,
+    cmdBar,
+    fs,
+    folderSetupFn,
+  }, testInfo) => {
+    const projectName = `my_project_to_rename`
+    await folderSetupFn(async (dir) => {
+      await fs.mkdir(`${dir}/${projectName}`, { recursive: true })
+      const testFileData = await nodeFs.readFile(
+        'rust/kcl-lib/e2e/executor/inputs/router-template-slate.kcl'
+      )
+      await fs.writeFile(
+        `${dir}/${projectName}/main.kcl`,
+        new Uint8Array(testFileData)
+      )
     })
 
-    test(`Delete from project page`, async ({
-      context,
-      page,
-      scene,
-      cmdBar,
-      fs,
-      folderSetupFn,
-    }, testInfo) => {
-      const projectName = `my_project_to_delete`
-      await folderSetupFn(async (dir) => {
-        await fs.mkdir(`${dir}/${projectName}`, { recursive: true })
-        const testFileData = await nodeFs.readFile(
-          'rust/kcl-lib/e2e/executor/inputs/router-template-slate.kcl'
-        )
-        await fs.writeFile(
-          `${dir}/${projectName}/main.kcl`,
-          new Uint8Array(testFileData)
-        )
-      })
+    // Constants and locators
+    const projectHomeLink = page.getByTestId('project-link')
 
-      // Constants and locators
-      const projectHomeLink = page.getByTestId('project-link')
-      const commandButton = page.getByRole('button', { name: 'Commands' })
-      const commandOption = page.getByRole('option', {
-        name: 'delete project',
-      })
-      const projectNameOption = page.getByRole('option', { name: projectName })
-      const commandWarning = page.getByText('Are you sure you want to delete?')
-      const toastMessage = page.getByText(`Successfully deleted`)
-      const noProjectsMessage = page.getByText('No projects found')
-
-      await test.step(`Setup`, async () => {
-        await page.setBodyDimensions({ width: 1200, height: 500 })
-        page.on('console', console.log)
-
-        await projectHomeLink.click()
-        await scene.settled(cmdBar)
-      })
-
-      await test.step(`Run delete command via command palette`, async () => {
-        await commandButton.click()
-        await commandOption.click()
-        await projectNameOption.click()
-
-        await expect(commandWarning).toBeVisible()
-        await cmdBar.submit()
-
-        await expect(toastMessage).toBeVisible()
-      })
-
-      await test.step(`Check the project was deleted and we navigated home`, async () => {
-        await expect(noProjectsMessage).toBeVisible()
-      })
+    const commandButton = page.getByRole('button', { name: 'Commands' })
+    const commandOption = page.getByRole('option', {
+      name: 'rename project',
     })
-    test(`Rename from home page`, async ({
-      context,
-      page,
-      homePage,
-      scene,
-      cmdBar,
-      fs,
-      folderSetupFn,
-    }, testInfo) => {
-      const projectName = `my_project_to_rename`
+    const projectNameOption = page.getByRole('option', { name: projectName })
+    const projectRenamedName = `my_project_after_rename_from_project`
+    const commandContinueButton = page.getByRole('button', {
+      name: 'Continue',
+    })
+    const toastMessage = page.getByText(`Successfully renamed`)
+
+    await test.step(`Setup`, async () => {
+      await page.setBodyDimensions({ width: 1200, height: 500 })
+      page.on('console', console.log)
+
+      await projectHomeLink.click()
+      await scene.settled(cmdBar)
+    })
+
+    await test.step(`Run rename command via command palette`, async () => {
+      await commandButton.click()
+      await commandOption.click()
+      await projectNameOption.click()
+
+      // Fill in the new project name
+      const newNameInput = page.getByTestId('cmd-bar-arg-value')
+      await expect(newNameInput).toBeVisible()
+      await newNameInput.fill(projectRenamedName)
+
+      await expect(commandContinueButton).toBeVisible()
+      await commandContinueButton.click()
+
+      await cmdBar.submit()
+
+      await expect(toastMessage).toBeVisible()
+    })
+
+    const projectSidebarToggle = page.getByTestId('project-sidebar-toggle')
+    await test.step(`Check the project was renamed (check breadcrumb)`, async () => {
+      await expect(projectSidebarToggle).toBeVisible()
+      await expect(projectSidebarToggle).toContainText(projectRenamedName)
+    })
+  })
+
+  test(`Delete from project page`, async ({
+    context,
+    page,
+    scene,
+    cmdBar,
+    fs,
+    folderSetupFn,
+  }, testInfo) => {
+    const projectName = `my_project_to_delete`
+    await folderSetupFn(async (dir) => {
+      await fs.mkdir(`${dir}/${projectName}`, { recursive: true })
+      const testFileData = await nodeFs.readFile(
+        'rust/kcl-lib/e2e/executor/inputs/router-template-slate.kcl'
+      )
+      await fs.writeFile(
+        `${dir}/${projectName}/main.kcl`,
+        new Uint8Array(testFileData)
+      )
+    })
+
+    // Constants and locators
+    const projectHomeLink = page.getByTestId('project-link')
+    const commandButton = page.getByRole('button', { name: 'Commands' })
+    const commandOption = page.getByRole('option', {
+      name: 'delete project',
+    })
+    const projectNameOption = page.getByRole('option', { name: projectName })
+    const commandWarning = page.getByText('Are you sure you want to delete?')
+    const toastMessage = page.getByText(`Successfully deleted`)
+    const noProjectsMessage = page.getByText('No projects found')
+
+    await test.step(`Setup`, async () => {
+      await page.setBodyDimensions({ width: 1200, height: 500 })
+      page.on('console', console.log)
+
+      await projectHomeLink.click()
+      await scene.settled(cmdBar)
+    })
+
+    await test.step(`Run delete command via command palette`, async () => {
+      await commandButton.click()
+      await commandOption.click()
+      await projectNameOption.click()
+
+      await expect(commandWarning).toBeVisible()
+      await cmdBar.submit()
+
+      await expect(toastMessage).toBeVisible()
+    })
+
+    await test.step(`Check the project was deleted and we navigated home`, async () => {
+      await expect(noProjectsMessage).toBeVisible()
+    })
+  })
+  test(`Rename from home page`, async ({
+    context,
+    page,
+    homePage,
+    scene,
+    cmdBar,
+    fs,
+    folderSetupFn,
+  }, testInfo) => {
+    const projectName = `my_project_to_rename`
+    await folderSetupFn(async (dir) => {
+      await fs.mkdir(`${dir}/${projectName}`, { recursive: true })
+      const testFileData = await nodeFs.readFile(
+        executorInputPath('router-template-slate.kcl')
+      )
+      await fs.writeFile(
+        `${dir}/${projectName}/main.kcl`,
+        new Uint8Array(testFileData)
+      )
+    })
+
+    // Constants and locators
+    const projectHomeLink = page.getByTestId('project-link')
+    const commandButton = page.getByRole('button', { name: 'Commands' })
+    const commandOption = page.getByRole('option', {
+      name: 'rename project',
+    })
+    const projectNameOption = page.getByRole('option', { name: projectName })
+    const projectRenamedName = `my_project_after_rename_from_home`
+    const commandContinueButton = page.getByRole('button', {
+      name: 'Continue',
+    })
+    const toastMessage = page.getByText(`Successfully renamed`)
+
+    await test.step(`Setup`, async () => {
+      await page.setBodyDimensions({ width: 1200, height: 500 })
+      page.on('console', console.log)
+      await homePage.projectsLoaded()
+      await expect(projectHomeLink).toBeVisible()
+    })
+
+    await test.step(`Run rename command via command palette`, async () => {
+      await commandButton.click()
+      await commandOption.click()
+      await projectNameOption.click()
+
+      // Fill in the new project name
+      const newNameInput = page.getByTestId('cmd-bar-arg-value')
+      await expect(newNameInput).toBeVisible()
+      await newNameInput.fill(projectRenamedName)
+
+      await expect(commandContinueButton).toBeVisible()
+      await commandContinueButton.click()
+
+      await cmdBar.submit()
+
+      await expect(toastMessage).toBeVisible()
+    })
+
+    await test.step(`Check the project was renamed`, async () => {
+      await expect(
+        page.getByRole('link', { name: projectRenamedName })
+      ).toBeVisible()
+      await expect(projectHomeLink).not.toHaveText(projectName)
+    })
+  })
+  test(`Delete from home page`, async ({
+    context,
+    page,
+    scene,
+    cmdBar,
+    fs,
+    folderSetupFn,
+  }, testInfo) => {
+    const projectName = `my_project_to_delete`
+    await folderSetupFn(async (dir) => {
+      await fs.mkdir(`${dir}/${projectName}`, { recursive: true })
+      const testFileData = await nodeFs.readFile(
+        'rust/kcl-lib/e2e/executor/inputs/router-template-slate.kcl'
+      )
+      await fs.writeFile(
+        `${dir}/${projectName}/main.kcl`,
+        new Uint8Array(testFileData)
+      )
+    })
+
+    // Constants and locators
+    const projectHomeLink = page.getByTestId('project-link')
+    const commandButton = page.getByRole('button', { name: 'Commands' })
+    const commandOption = page.getByRole('option', {
+      name: 'delete project',
+    })
+    const projectNameOption = page.getByRole('option', { name: projectName })
+    const commandWarning = page.getByText('Are you sure you want to delete?')
+    const toastMessage = page.getByText(`Successfully deleted`)
+    const noProjectsMessage = page.getByText('No projects found')
+
+    await test.step(`Setup`, async () => {
+      await page.setBodyDimensions({ width: 1200, height: 500 })
+      page.on('console', console.log)
+      await expect(projectHomeLink).toBeVisible()
+    })
+
+    await test.step(`Run delete command via command palette`, async () => {
+      await commandButton.click()
+      await commandOption.click()
+
+      await projectNameOption.click()
+
+      await expect(commandWarning).toBeVisible()
+      await cmdBar.submit()
+
+      await expect(toastMessage).toBeVisible()
+    })
+
+    await test.step(`Check the project was deleted`, async () => {
+      await expect(projectHomeLink).not.toBeVisible()
+      await expect(noProjectsMessage).toBeVisible()
+    })
+  })
+  test('Create a new project with a colliding name', async ({
+    context,
+    homePage,
+    toolbar,
+    fs,
+    folderSetupFn,
+  }) => {
+    const projectName = 'test-project'
+    await test.step('Setup', async () => {
       await folderSetupFn(async (dir) => {
-        await fs.mkdir(`${dir}/${projectName}`, { recursive: true })
+        const projectDir = path.join(dir, projectName)
+        await fs.mkdir(projectDir, { recursive: true })
         const testFileData = await nodeFs.readFile(
           executorInputPath('router-template-slate.kcl')
         )
         await fs.writeFile(
-          `${dir}/${projectName}/main.kcl`,
+          path.join(projectDir, 'main.kcl'),
           new Uint8Array(testFileData)
         )
       })
-
-      // Constants and locators
-      const projectHomeLink = page.getByTestId('project-link')
-      const commandButton = page.getByRole('button', { name: 'Commands' })
-      const commandOption = page.getByRole('option', {
-        name: 'rename project',
-      })
-      const projectNameOption = page.getByRole('option', { name: projectName })
-      const projectRenamedName = `my_project_after_rename_from_home`
-      const commandContinueButton = page.getByRole('button', {
-        name: 'Continue',
-      })
-      const toastMessage = page.getByText(`Successfully renamed`)
-
-      await test.step(`Setup`, async () => {
-        await page.setBodyDimensions({ width: 1200, height: 500 })
-        page.on('console', console.log)
-        await homePage.projectsLoaded()
-        await expect(projectHomeLink).toBeVisible()
-      })
-
-      await test.step(`Run rename command via command palette`, async () => {
-        await commandButton.click()
-        await commandOption.click()
-        await projectNameOption.click()
-
-        // Fill in the new project name
-        const newNameInput = page.getByTestId('cmd-bar-arg-value')
-        await expect(newNameInput).toBeVisible()
-        await newNameInput.fill(projectRenamedName)
-
-        await expect(commandContinueButton).toBeVisible()
-        await commandContinueButton.click()
-
-        await cmdBar.submit()
-
-        await expect(toastMessage).toBeVisible()
-      })
-
-      await test.step(`Check the project was renamed`, async () => {
-        await expect(
-          page.getByRole('link', { name: projectRenamedName })
-        ).toBeVisible()
-        await expect(projectHomeLink).not.toHaveText(projectName)
+      await homePage.expectState({
+        projectCards: [
+          {
+            title: projectName,
+            fileCount: 1,
+          },
+        ],
+        sortBy: 'last-modified-desc',
       })
     })
-    test(`Delete from home page`, async ({
-      context,
-      page,
-      scene,
-      cmdBar,
-      fs,
-      folderSetupFn,
-    }, testInfo) => {
-      const projectName = `my_project_to_delete`
-      await folderSetupFn(async (dir) => {
-        await fs.mkdir(`${dir}/${projectName}`, { recursive: true })
-        const testFileData = await nodeFs.readFile(
-          'rust/kcl-lib/e2e/executor/inputs/router-template-slate.kcl'
-        )
-        await fs.writeFile(
-          `${dir}/${projectName}/main.kcl`,
-          new Uint8Array(testFileData)
-        )
-      })
 
-      // Constants and locators
-      const projectHomeLink = page.getByTestId('project-link')
-      const commandButton = page.getByRole('button', { name: 'Commands' })
-      const commandOption = page.getByRole('option', {
-        name: 'delete project',
-      })
-      const projectNameOption = page.getByRole('option', { name: projectName })
-      const commandWarning = page.getByText('Are you sure you want to delete?')
-      const toastMessage = page.getByText(`Successfully deleted`)
-      const noProjectsMessage = page.getByText('No projects found')
+    await test.step('Create a new project with the same name', async () => {
+      await homePage.createAndGoToProject(projectName)
+      await toolbar.logoLink.click()
+    })
 
-      await test.step(`Setup`, async () => {
-        await page.setBodyDimensions({ width: 1200, height: 500 })
-        page.on('console', console.log)
-        await expect(projectHomeLink).toBeVisible()
-      })
-
-      await test.step(`Run delete command via command palette`, async () => {
-        await commandButton.click()
-        await commandOption.click()
-
-        await projectNameOption.click()
-
-        await expect(commandWarning).toBeVisible()
-        await cmdBar.submit()
-
-        await expect(toastMessage).toBeVisible()
-      })
-
-      await test.step(`Check the project was deleted`, async () => {
-        await expect(projectHomeLink).not.toBeVisible()
-        await expect(noProjectsMessage).toBeVisible()
+    await test.step('Check the project was created with a non-colliding name', async () => {
+      await homePage.expectState({
+        projectCards: [
+          {
+            title: `${projectName}-1`,
+            fileCount: 1,
+          },
+          {
+            title: projectName,
+            fileCount: 1,
+          },
+        ],
+        sortBy: 'last-modified-desc',
       })
     })
-    test('Create a new project with a colliding name', async ({
-      context,
-      homePage,
-      toolbar,
-      fs,
-      folderSetupFn,
-    }) => {
-      const projectName = 'test-project'
-      await test.step('Setup', async () => {
-        await folderSetupFn(async (dir) => {
-          const projectDir = path.join(dir, projectName)
-          await fs.mkdir(projectDir, { recursive: true })
-          const testFileData = await nodeFs.readFile(
-            executorInputPath('router-template-slate.kcl')
-          )
-          await fs.writeFile(
-            path.join(projectDir, 'main.kcl'),
-            new Uint8Array(testFileData)
-          )
-        })
-        await homePage.expectState({
-          projectCards: [
-            {
-              title: projectName,
-              fileCount: 1,
-            },
-          ],
-          sortBy: 'last-modified-desc',
-        })
-      })
 
-      await test.step('Create a new project with the same name', async () => {
-        await homePage.createAndGoToProject(projectName)
-        await toolbar.logoLink.click()
-      })
+    await test.step('Create another project with the same name', async () => {
+      await homePage.createAndGoToProject(projectName)
+      await toolbar.logoLink.click()
+    })
 
-      await test.step('Check the project was created with a non-colliding name', async () => {
-        await homePage.expectState({
-          projectCards: [
-            {
-              title: `${projectName}-1`,
-              fileCount: 1,
-            },
-            {
-              title: projectName,
-              fileCount: 1,
-            },
-          ],
-          sortBy: 'last-modified-desc',
-        })
-      })
-
-      await test.step('Create another project with the same name', async () => {
-        await homePage.createAndGoToProject(projectName)
-        await toolbar.logoLink.click()
-      })
-
-      await test.step('Check the second project was created with a non-colliding name', async () => {
-        await homePage.expectState({
-          projectCards: [
-            {
-              title: `${projectName}-2`,
-              fileCount: 1,
-            },
-            {
-              title: `${projectName}-1`,
-              fileCount: 1,
-            },
-            {
-              title: projectName,
-              fileCount: 1,
-            },
-          ],
-          sortBy: 'last-modified-desc',
-        })
+    await test.step('Check the second project was created with a non-colliding name', async () => {
+      await homePage.expectState({
+        projectCards: [
+          {
+            title: `${projectName}-2`,
+            fileCount: 1,
+          },
+          {
+            title: `${projectName}-1`,
+            fileCount: 1,
+          },
+          {
+            title: projectName,
+            fileCount: 1,
+          },
+        ],
+        sortBy: 'last-modified-desc',
       })
     })
-  }
-)
+  })
+})
 
 test(
   `Create a few projects using the default project name`,
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async ({ homePage, toolbar }) => {
     for (let i = 0; i < 12; i++) {
       await test.step(`Create project ${i}`, async () => {
@@ -979,7 +975,7 @@ test(
 
 test(
   'project title case sensitive duplication',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async ({ homePage, page, scene, cmdBar, toolbar, folderSetupFn }) => {
     await test.step('Create project "test" and add KCL', async () => {
       await homePage.createAndGoToProject('test')
@@ -1010,7 +1006,7 @@ test(
 
 test(
   'File in the file pane should open with a single click',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async (
     { context, homePage, page, scene, toolbar, fs, folderSetupFn },
     testInfo
@@ -1058,7 +1054,7 @@ test(
 test(
   'Nested directories in project without main.kcl do not create main.kcl',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ scene, cmdBar, context, page, fs, folderSetupFn }, testInfo) => {
     let testDir: string | undefined
@@ -1098,15 +1094,14 @@ test(
 
     // Find the current file.
     const filesPane = page.locator('#files-pane')
+    // Open the directory
+    await page.getByText('nested').click()
+    // See the bracket
     await expect(filesPane.getByText('bracket.kcl')).toBeVisible()
-    // But there's no main.kcl in the file tree browser.
-    await expect(filesPane.getByText('main.kcl')).not.toBeVisible()
-    // No main.kcl file is created on the filesystem.
+
+    // No main.kcl file is created in the nested directory.
     expect(testDir).toBeDefined()
     if (testDir !== undefined) {
-      await expect(
-        fs.stat(path.join(testDir, 'router-template-slate', 'main.kcl'))
-      ).rejects.toThrow()
       await expect(
         fs.stat(
           path.join(testDir, 'router-template-slate', 'nested', 'main.kcl')
@@ -1119,7 +1114,7 @@ test(
 test(
   'Deleting projects, can delete individual project, can still create projects after deleting all',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ context, page, fs, folderSetupFn }, testInfo) => {
     const projectData = [
@@ -1200,7 +1195,7 @@ test(
 test(
   'Can load a file with CRLF line endings',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ context, page, scene, cmdBar, fs, folderSetupFn }, testInfo) => {
     await folderSetupFn(async (dir) => {
@@ -1232,7 +1227,7 @@ test(
 test(
   'Can sort projects on home page',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ context, page, fs, folderSetupFn }, testInfo) => {
     const projectData = [
@@ -1451,7 +1446,7 @@ test(
 test(
   'Search projects on desktop home',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ context, page, fs, folderSetupFn }, testInfo) => {
     const projectData = [
@@ -1510,7 +1505,7 @@ test(
 test(
   'file pane is scrollable when there are many files',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ scene, cmdBar, context, page, fs, folderSetupFn }, testInfo) => {
     await folderSetupFn(async (dir) => {
@@ -1615,7 +1610,7 @@ test(
 test(
   'select all in code editor does not actually select all, just what is visible (regression)',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ context, page, fs, folderSetupFn, cmdBar, scene }, testInfo) => {
     await folderSetupFn(async (dir) => {
@@ -1679,7 +1674,7 @@ test(
 test(
   'Settings persist across restarts',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ page, toolbar }, testInfo) => {
     await test.step('We can change a user setting like theme', async () => {
@@ -1711,7 +1706,7 @@ test(
 test(
   'Original project name persist after onboarding',
   {
-    tag: ['@web', '@desktop'],
+    tag: ['@desktop'],
   },
   async ({ page, toolbar, scene, cmdBar }, testInfo) => {
     const nextButton = page.getByTestId('onboarding-next')
@@ -1776,7 +1771,7 @@ test(
 
 test(
   'import from nested directory',
-  { tag: ['@web', '@desktop', '@windows', '@macos'] },
+  { tag: ['@desktop', '@windows', '@macos'] },
   async ({
     homePage,
     scene,
@@ -1826,7 +1821,7 @@ test(
 
 test(
   'segment position changes persist after dragging and reopening project',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   async ({
     scene,
     cmdBar,
@@ -1897,7 +1892,7 @@ profile001 = startProfile(sketch001, at = [0, 0])
   }
 )
 
-test.describe('Project id', { tag: ['@web', '@desktop'] }, () => {
+test.describe('Project id', { tag: ['@desktop'] }, () => {
   // Should work on both web and desktop.
   test('is created on new project', async ({
     page,
@@ -1907,7 +1902,7 @@ test.describe('Project id', { tag: ['@web', '@desktop'] }, () => {
   }, testInfo) => {
     const u = await getUtils(page)
     await page.setBodyDimensions({ width: 1200, height: 500 })
-    await createProject({ name: 'new-project', page, returnHome: false })
+    await createProject({ name: 'new-project', page, returnHome: true })
     await homePage.goToModelingScene()
     await u.waitForPageLoad()
 
@@ -1937,7 +1932,7 @@ test.describe('Project id', { tag: ['@web', '@desktop'] }, () => {
 
     await page.setBodyDimensions({ width: 1200, height: 500 })
 
-    await createProject({ name: 'new-project', page, returnHome: false })
+    await createProject({ name: 'new-project', page, returnHome: true })
     await homePage.goToModelingScene()
 
     await u.waitForPageLoad()

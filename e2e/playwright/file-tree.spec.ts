@@ -23,7 +23,7 @@ const exists = async (
   }
 }
 
-test.describe('integrations tests', { tag: ['@web', '@desktop'] }, () => {
+test.describe('integrations tests', { tag: ['@desktop'] }, () => {
   // Bad flake. Code needs to be fixed. Skipping.
   test.skip('Creating a new file or switching file while in sketchMode should exit sketchMode', async ({
     page,
@@ -86,620 +86,597 @@ test.describe('integrations tests', { tag: ['@web', '@desktop'] }, () => {
     })
   })
 })
-test.describe(
-  'when using the file tree to',
-  { tag: ['@web', '@desktop'] },
-  () => {
-    const fromFile = 'main.kcl'
-    const toFile = 'hello.kcl'
+test.describe('when using the file tree to', { tag: ['@desktop'] }, () => {
+  const fromFile = 'main.kcl'
+  const toFile = 'hello.kcl'
 
-    test(`rename ${fromFile} to ${toFile}, and doesn't crash on reload and settings load`, async ({
-      homePage,
-      page,
-      scene,
-      cmdBar,
-    }, testInfo) => {
-      const {
-        panesOpen,
-        pasteCodeInEditor,
-        renameFile,
-        editorTextMatches,
-        goToHomePageFromModeling,
-      } = await getUtils(page, test)
+  test(`rename ${fromFile} to ${toFile}, and doesn't crash on reload and settings load`, async ({
+    homePage,
+    page,
+    scene,
+    cmdBar,
+  }, testInfo) => {
+    const {
+      panesOpen,
+      pasteCodeInEditor,
+      renameFile,
+      editorTextMatches,
+      goToHomePageFromModeling,
+    } = await getUtils(page, test)
 
-      await page.setBodyDimensions({ width: 1200, height: 500 })
-      page.on('console', console.log)
+    await page.setBodyDimensions({ width: 1200, height: 500 })
+    page.on('console', console.log)
 
-      await panesOpen(['files', 'code'])
-      const projectName = 'project-000'
-      await homePage.createAndGoToProject(projectName)
+    await panesOpen(['files', 'code'])
+    const projectName = 'project-000'
+    await homePage.createAndGoToProject(projectName)
 
-      // File the main.kcl with contents
-      const kclCube = await nodeFsP.readFile(
-        executorInputPath('cube.kcl'),
-        'utf-8'
-      )
-      await pasteCodeInEditor(kclCube)
-      await scene.settled(cmdBar)
-      await renameFile(fromFile, toFile)
-      await goToHomePageFromModeling()
-      await homePage.openProject(projectName)
+    // File the main.kcl with contents
+    const kclCube = await nodeFsP.readFile(
+      executorInputPath('cube.kcl'),
+      'utf-8'
+    )
+    await pasteCodeInEditor(kclCube)
+    await scene.settled(cmdBar)
+    await renameFile(fromFile, toFile)
+    await goToHomePageFromModeling()
+    await homePage.openProject(projectName)
 
-      await test.step('Postcondition: editor has same content as before the rename', async () => {
-        await editorTextMatches(kclCube)
-      })
-
-      await test.step('Postcondition: opening and closing settings works', async () => {
-        const settingsOpenButton = page.getByRole('link', {
-          name: 'settings Settings',
-        })
-        const settingsCloseButton = page.getByTestId('settings-close-button')
-        await settingsOpenButton.click()
-        await settingsCloseButton.click()
-      })
+    await test.step('Postcondition: editor has same content as before the rename', async () => {
+      await editorTextMatches(kclCube)
     })
 
-    test('create a new file with the same name as an existing file cancels the operation', async ({
-      fs,
-      folderSetupFn,
-      page,
-      homePage,
-      scene,
-      editor,
-      toolbar,
-      cmdBar,
-    }, testInfo) => {
-      const projectName = 'cube'
-      const mainFile = 'main.kcl'
-      const secondFile = 'cylinder.kcl'
-      const kclCube = await nodeFsP.readFile(
-        executorInputPath('cube.kcl'),
-        'utf-8'
-      )
-      const kclCylinder = await nodeFsP.readFile(
-        executorInputPath('cylinder.kcl'),
-        'utf-8'
-      )
-
-      await folderSetupFn(async (dir) => {
-        const cubeDir = path.join(dir, projectName)
-        await fs.mkdir(cubeDir, { recursive: true })
-        const testData = await nodeFsP.readFile(executorInputPath('cube.kcl'))
-        await fs.writeFile(
-          path.join(cubeDir, mainFile),
-          new Uint8Array(testData)
-        )
-
-        const testData2 = await nodeFsP.readFile(
-          executorInputPath('cylinder.kcl')
-        )
-        await fs.writeFile(
-          path.join(cubeDir, secondFile),
-          new Uint8Array(testData2)
-        )
+    await test.step('Postcondition: opening and closing settings works', async () => {
+      const settingsOpenButton = page.getByRole('link', {
+        name: 'settings Settings',
       })
-
-      const { openFilePanel, renameFile, selectFile, editorTextMatches } =
-        await getUtils(page, test)
-
-      await test.step(`Setup: Open project and navigate to ${secondFile}`, async () => {
-        await homePage.expectState({
-          projectCards: [
-            {
-              title: projectName,
-              fileCount: 2,
-            },
-          ],
-          sortBy: 'last-modified-desc',
-        })
-
-        await homePage.openProject(projectName)
-        await scene.settled(cmdBar)
-
-        await openFilePanel()
-        await selectFile(secondFile)
-      })
-
-      await test.step(`Attempt to rename ${secondFile} to ${mainFile}`, async () => {
-        await renameFile(secondFile, mainFile)
-        await scene.settled(cmdBar)
-      })
-
-      await test.step(`Postcondition: ${mainFile} still has the original content`, async () => {
-        await selectFile(mainFile)
-        await scene.settled(cmdBar)
-        await editorTextMatches(kclCube)
-      })
-
-      await test.step(`Postcondition: ${secondFile} still exists with the original content`, async () => {
-        await selectFile(secondFile)
-        await scene.settled(cmdBar)
-        await editorTextMatches(kclCylinder)
-      })
+      const settingsCloseButton = page.getByTestId('settings-close-button')
+      await settingsOpenButton.click()
+      await settingsCloseButton.click()
     })
+  })
 
-    test(
-      `create new folders and that doesn't trigger a navigation`,
-      { tag: ['@macos', '@windows'] },
-      async ({ page, homePage, scene, toolbar, cmdBar }) => {
-        await homePage.createAndGoToProject('project-000')
-        await scene.settled(cmdBar)
-        await toolbar.openPane(DefaultLayoutPaneID.Files)
-        const { createNewFolder } = await getUtils(page, test)
-
-        await createNewFolder('folder')
-        await toolbar.expectFileTreeState(['folder', 'main.kcl'])
-
-        await createNewFolder('folder.kcl')
-        await toolbar.expectFileTreeState(['folder', 'folder.kcl', 'main.kcl'])
-
-        await expect(toolbar.fileName).toHaveText('main.kcl')
-      }
+  test('create a new file with the same name as an existing file cancels the operation', async ({
+    fs,
+    folderSetupFn,
+    page,
+    homePage,
+    scene,
+    editor,
+    toolbar,
+    cmdBar,
+  }, testInfo) => {
+    const projectName = 'cube'
+    const mainFile = 'main.kcl'
+    const secondFile = 'cylinder.kcl'
+    const kclCube = await nodeFsP.readFile(
+      executorInputPath('cube.kcl'),
+      'utf-8'
+    )
+    const kclCylinder = await nodeFsP.readFile(
+      executorInputPath('cylinder.kcl'),
+      'utf-8'
     )
 
-    test('deleting all files recreates a default main.kcl with no code', async ({
-      page,
-    }, testInfo) => {
-      const { panesOpen, pasteCodeInEditor, deleteFile, editorTextMatches } =
-        await getUtils(page, test)
+    await folderSetupFn(async (dir) => {
+      const cubeDir = path.join(dir, projectName)
+      await fs.mkdir(cubeDir, { recursive: true })
+      const testData = await nodeFsP.readFile(executorInputPath('cube.kcl'))
+      await fs.writeFile(path.join(cubeDir, mainFile), new Uint8Array(testData))
 
-      await page.setBodyDimensions({ width: 1200, height: 500 })
-      page.on('console', console.log)
-
-      await panesOpen(['files', 'code'])
-
-      await createProject({ name: 'project-000', page })
-      // File the main.kcl with contents
-      const kclCube = await nodeFsP.readFile(
-        'rust/kcl-lib/e2e/executor/inputs/cube.kcl',
-        'utf-8'
+      const testData2 = await nodeFsP.readFile(
+        executorInputPath('cylinder.kcl')
       )
-      await pasteCodeInEditor(kclCube)
-
-      const mainFile = 'main.kcl'
-
-      await deleteFile(mainFile)
-
-      await test.step(`Postcondition: ${mainFile} is recreated but has no content`, async () => {
-        await editorTextMatches('')
-      })
+      await fs.writeFile(
+        path.join(cubeDir, secondFile),
+        new Uint8Array(testData2)
+      )
     })
 
-    test('loading small file, then large, then back to small', async ({
-      homePage,
-      page,
-      toolbar,
-      scene,
-      cmdBar,
-    }, testInfo) => {
-      const {
-        panesOpen,
-        pasteCodeInEditor,
-        createNewFile,
-        openDebugPanel,
-        closeDebugPanel,
-        expectCmdLog,
-      } = await getUtils(page, test)
+    const { openFilePanel, renameFile, selectFile, editorTextMatches } =
+      await getUtils(page, test)
 
-      await page.setViewportSize({ width: 1200, height: 500 })
-      page.on('console', console.log)
+    await test.step(`Setup: Open project and navigate to ${secondFile}`, async () => {
+      await homePage.expectState({
+        projectCards: [
+          {
+            title: projectName,
+            fileCount: 2,
+          },
+        ],
+        sortBy: 'last-modified-desc',
+      })
 
-      await panesOpen(['files', 'code'])
-      await homePage.createAndGoToProject('project-000')
+      await homePage.openProject(projectName)
       await scene.settled(cmdBar)
 
-      // Create a small file
-      const kclCube = await nodeFsP.readFile(
-        executorInputPath('cube.kcl'),
-        'utf-8'
+      await openFilePanel()
+      await selectFile(secondFile)
+    })
+
+    await test.step(`Attempt to rename ${secondFile} to ${mainFile}`, async () => {
+      await renameFile(secondFile, mainFile)
+      await scene.settled(cmdBar)
+    })
+
+    await test.step(`Postcondition: ${mainFile} still has the original content`, async () => {
+      await selectFile(mainFile)
+      await scene.settled(cmdBar)
+      await editorTextMatches(kclCube)
+    })
+
+    await test.step(`Postcondition: ${secondFile} still exists with the original content`, async () => {
+      await selectFile(secondFile)
+      await scene.settled(cmdBar)
+      await editorTextMatches(kclCylinder)
+    })
+  })
+
+  test(
+    `create new folders and that doesn't trigger a navigation`,
+    { tag: ['@macos', '@windows'] },
+    async ({ page, homePage, scene, toolbar, cmdBar }) => {
+      await homePage.createAndGoToProject('project-000')
+      await scene.settled(cmdBar)
+      await toolbar.openPane(DefaultLayoutPaneID.Files)
+      const { createNewFolder } = await getUtils(page, test)
+
+      await createNewFolder('folder')
+      await toolbar.expectFileTreeState(['folder', 'main.kcl'])
+
+      await createNewFolder('folder.kcl')
+      await toolbar.expectFileTreeState(['folder', 'folder.kcl', 'main.kcl'])
+
+      await expect(toolbar.fileName).toHaveText('main.kcl')
+    }
+  )
+
+  test('deleting all files recreates a default main.kcl with no code', async ({
+    page,
+  }, testInfo) => {
+    const { panesOpen, pasteCodeInEditor, deleteFile, editorTextMatches } =
+      await getUtils(page, test)
+
+    await page.setBodyDimensions({ width: 1200, height: 500 })
+    page.on('console', console.log)
+
+    await panesOpen(['files', 'code'])
+
+    await createProject({ name: 'project-000', page })
+    // File the main.kcl with contents
+    const kclCube = await nodeFsP.readFile(
+      'rust/kcl-lib/e2e/executor/inputs/cube.kcl',
+      'utf-8'
+    )
+    await pasteCodeInEditor(kclCube)
+
+    const mainFile = 'main.kcl'
+
+    await deleteFile(mainFile)
+
+    await test.step(`Postcondition: ${mainFile} is recreated but has no content`, async () => {
+      await editorTextMatches('')
+    })
+  })
+
+  test('loading small file, then large, then back to small', async ({
+    homePage,
+    page,
+    toolbar,
+    scene,
+    cmdBar,
+  }, testInfo) => {
+    const {
+      panesOpen,
+      pasteCodeInEditor,
+      createNewFile,
+      openDebugPanel,
+      closeDebugPanel,
+      expectCmdLog,
+    } = await getUtils(page, test)
+
+    await page.setViewportSize({ width: 1200, height: 500 })
+    page.on('console', console.log)
+
+    await panesOpen(['files', 'code'])
+    await homePage.createAndGoToProject('project-000')
+    await scene.settled(cmdBar)
+
+    // Create a small file
+    const kclCube = await nodeFsP.readFile(
+      executorInputPath('cube.kcl'),
+      'utf-8'
+    )
+    // pasted into main.kcl
+    await pasteCodeInEditor(kclCube)
+
+    // Create a large lego file
+    await createNewFile('lego')
+    const kclLego = await nodeFsP.readFile(
+      executorInputPath('lego.kcl'),
+      'utf-8'
+    )
+    await pasteCodeInEditor(kclLego)
+
+    await test.step('swap between small and large files', async () => {
+      await openDebugPanel()
+      // Previously created a file so we need to start back at main.kcl
+      await toolbar.openFile('main.kcl')
+      await expectCmdLog('[data-message-type="execution-done"]', 60_000)
+      // Click the large file
+      await toolbar.openFile('lego.kcl')
+      // Once it is building, click back to the smaller file
+      await toolbar.openFile('main.kcl')
+      await expectCmdLog('[data-message-type="execution-done"]', 60_000)
+      await closeDebugPanel()
+    })
+  })
+})
+
+test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
+  test('A file you have open', async ({
+    folderSetupFn,
+    page,
+    fs,
+    scene,
+    cmdBar,
+  }, testInfo) => {
+    const { dir } = await folderSetupFn(async (dir) => {
+      await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
+      const testData = await nodeFsP.readFile(
+        executorInputPath('basic_fillet_cube_end.kcl')
       )
-      // pasted into main.kcl
-      await pasteCodeInEditor(kclCube)
-
-      // Create a large lego file
-      await createNewFile('lego')
-      const kclLego = await nodeFsP.readFile(
-        executorInputPath('lego.kcl'),
-        'utf-8'
+      await fs.writeFile(
+        path.join(dir, 'Test Project', 'main.kcl'),
+        new Uint8Array(testData)
       )
-      await pasteCodeInEditor(kclLego)
 
-      await test.step('swap between small and large files', async () => {
-        await openDebugPanel()
-        // Previously created a file so we need to start back at main.kcl
-        await toolbar.openFile('main.kcl')
-        await expectCmdLog('[data-message-type="execution-done"]', 60_000)
-        // Click the large file
-        await toolbar.openFile('lego.kcl')
-        // Once it is building, click back to the smaller file
-        await toolbar.openFile('main.kcl')
-        await expectCmdLog('[data-message-type="execution-done"]', 60_000)
-        await closeDebugPanel()
-      })
+      const testData2 = await nodeFsP.readFile(
+        executorInputPath('cylinder.kcl')
+      )
+      await fs.writeFile(
+        path.join(dir, 'Test Project', 'fileToRename.kcl'),
+        new Uint8Array(testData2)
+      )
     })
-  }
-)
+    const u = await getUtils(page)
+    await page.setViewportSize({ width: 1200, height: 500 })
+    page.on('console', console.log)
 
-test.describe(
-  'Renaming in the file tree',
-  { tag: ['@web', '@desktop'] },
-  () => {
-    test('A file you have open', async ({
-      folderSetupFn,
-      page,
-      fs,
-      scene,
-      cmdBar,
-    }, testInfo) => {
-      const { dir } = await folderSetupFn(async (dir) => {
-        await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
-        const testData = await nodeFsP.readFile(
-          executorInputPath('basic_fillet_cube_end.kcl')
-        )
-        await fs.writeFile(
-          path.join(dir, 'Test Project', 'main.kcl'),
-          new Uint8Array(testData)
-        )
+    // Constants and locators
+    const projectLink = page.getByText('Test Project')
+    const projectMenuButton = page.getByTestId('project-sidebar-toggle')
+    const checkUnRenamedFS = async () => {
+      const filePath = path.join(dir, 'Test Project', 'fileToRename.kcl')
+      return await exists(fs, filePath)
+    }
+    const newFileName = 'newFileName'
+    const checkRenamedFS = async () => {
+      const filePath = path.join(dir, 'Test Project', `${newFileName}.kcl`)
+      return await exists(fs, filePath)
+    }
+    const fileToRename = u.locatorFile('fileToRename.kcl')
+    const renamedFile = u.locatorFile('newFileName.kcl')
+    const renameMenuItem = page.getByRole('button', { name: 'Rename' })
+    const renameInput = page.getByPlaceholder('fileToRename.kcl')
+    const codeLocator = page.locator('.cm-content')
 
-        const testData2 = await nodeFsP.readFile(
-          executorInputPath('cylinder.kcl')
-        )
-        await fs.writeFile(
-          path.join(dir, 'Test Project', 'fileToRename.kcl'),
-          new Uint8Array(testData2)
-        )
-      })
-      const u = await getUtils(page)
-      await page.setViewportSize({ width: 1200, height: 500 })
-      page.on('console', console.log)
+    await test.step('Open project and file pane', async () => {
+      await expect(projectLink).toBeVisible()
+      await projectLink.click()
+      await scene.settled(cmdBar)
 
-      // Constants and locators
-      const projectLink = page.getByText('Test Project')
-      const projectMenuButton = page.getByTestId('project-sidebar-toggle')
-      const checkUnRenamedFS = async () => {
-        const filePath = path.join(dir, 'Test Project', 'fileToRename.kcl')
-        return await exists(fs, filePath)
-      }
-      const newFileName = 'newFileName'
-      const checkRenamedFS = async () => {
-        const filePath = path.join(dir, 'Test Project', `${newFileName}.kcl`)
-        return await exists(fs, filePath)
-      }
-      const fileToRename = u.locatorFile('fileToRename.kcl')
-      const renamedFile = u.locatorFile('newFileName.kcl')
-      const renameMenuItem = page.getByRole('button', { name: 'Rename' })
-      const renameInput = page.getByPlaceholder('fileToRename.kcl')
-      const codeLocator = page.locator('.cm-content')
+      await expect(projectMenuButton).toBeVisible()
+      await expect(projectMenuButton).toContainText('main.kcl')
 
-      await test.step('Open project and file pane', async () => {
-        await expect(projectLink).toBeVisible()
-        await projectLink.click()
-        await scene.settled(cmdBar)
-
-        await expect(projectMenuButton).toBeVisible()
-        await expect(projectMenuButton).toContainText('main.kcl')
-
-        await u.openFilePanel()
-        await expect(fileToRename).toBeVisible()
-        expect(await checkUnRenamedFS()).toBeTruthy()
-        expect(await checkRenamedFS()).toBeFalsy()
-        await fileToRename.click()
-        await expect(projectMenuButton).toContainText('fileToRename.kcl')
-        await u.openKclCodePanel()
-        await expect(codeLocator).toContainText('circle(')
-        await u.closeKclCodePanel()
-      })
-
-      await test.step('Rename the file', async () => {
-        await fileToRename.click({ button: 'right' })
-        await renameMenuItem.click()
-        await expect(renameInput).toBeVisible()
-        await renameInput.fill(newFileName)
-        await page.keyboard.press('Enter')
-      })
-
-      await test.step('Verify the file is renamed', async () => {
-        await expect(fileToRename).not.toBeAttached()
-        await expect(renamedFile).toBeVisible()
-        expect(await checkUnRenamedFS()).toBeFalsy()
-        expect(await checkRenamedFS()).toBeTruthy()
-      })
-
-      await test.step('Verify we navigated', async () => {
-        await expect(projectMenuButton).toContainText(newFileName + FILE_EXT)
-        const url = page.url()
-        expect(url).toContain(newFileName)
-        await expect(projectMenuButton).not.toContainText('fileToRename.kcl')
-        await expect(projectMenuButton).not.toContainText('main.kcl')
-        expect(url).not.toContain('fileToRename.kcl')
-        expect(url).not.toContain('main.kcl')
-
-        await u.openKclCodePanel()
-        await expect(codeLocator).toContainText('circle(')
-      })
+      await u.openFilePanel()
+      await expect(fileToRename).toBeVisible()
+      expect(await checkUnRenamedFS()).toBeTruthy()
+      expect(await checkRenamedFS()).toBeFalsy()
+      await fileToRename.click()
+      await expect(projectMenuButton).toContainText('fileToRename.kcl')
+      await u.openKclCodePanel()
+      await expect(codeLocator).toContainText('circle(')
+      await u.closeKclCodePanel()
     })
 
-    test('A file you do not have open', async ({
-      folderSetupFn,
-      page,
-      fs,
-      scene,
-      cmdBar,
-    }, testInfo) => {
-      const { dir } = await folderSetupFn(async (dir) => {
-        await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
-        const testData = await nodeFsP.readFile(
-          executorInputPath('basic_fillet_cube_end.kcl')
-        )
-        await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
-        const testData2 = await nodeFsP.readFile(
-          executorInputPath('cylinder.kcl')
-        )
-        await fs.writeFile(
-          path.join(dir, 'Test Project', 'fileToRename.kcl'),
-          testData2
-        )
-      })
-      const u = await getUtils(page)
-      await page.setViewportSize({ width: 1200, height: 500 })
-      page.on('console', console.log)
-
-      // Constants and locators
-      const newFileName = 'newFileName'
-      const checkUnRenamedFS = async () => {
-        const filePath = path.join(dir, 'Test Project', 'fileToRename.kcl')
-        return await exists(fs, filePath)
-      }
-      const checkRenamedFS = async () => {
-        const filePath = path.join(dir, 'Test Project', `${newFileName}.kcl`)
-        return await exists(fs, filePath)
-      }
-      const projectLink = page.getByText('Test Project')
-      const projectMenuButton = page.getByTestId('project-sidebar-toggle')
-      const fileToRename = u.locatorFile('fileToRename.kcl')
-      const renamedFile = u.locatorFile(newFileName + FILE_EXT)
-      const renameMenuItem = page.getByRole('button', { name: 'Rename' })
-      const renameInput = page.getByPlaceholder('fileToRename.kcl')
-      const codeLocator = page.locator('.cm-content')
-
-      await test.step('Open project and file pane', async () => {
-        await expect(projectLink).toBeVisible()
-        await projectLink.click()
-        await scene.settled(cmdBar)
-
-        await expect(projectMenuButton).toBeVisible()
-        await expect(projectMenuButton).toContainText('main.kcl')
-
-        await u.openFilePanel()
-        await expect(fileToRename).toBeVisible()
-        expect(await checkUnRenamedFS()).toBeTruthy()
-        expect(await checkRenamedFS()).toBeFalsy()
-      })
-
-      await test.step('Rename the file', async () => {
-        await fileToRename.click({ button: 'right' })
-        await renameMenuItem.click()
-        await expect(renameInput).toBeVisible()
-        await renameInput.fill(newFileName)
-        await page.keyboard.press('Enter')
-      })
-
-      await test.step('Verify the file is renamed', async () => {
-        await expect(fileToRename).not.toBeAttached()
-        await expect(renamedFile).toBeVisible()
-        expect(await checkUnRenamedFS()).toBeFalsy()
-        expect(await checkRenamedFS()).toBeTruthy()
-      })
-
-      await test.step('Verify we have not navigated', async () => {
-        await expect(projectMenuButton).toContainText('main.kcl')
-        await expect(projectMenuButton).not.toContainText(
-          newFileName + FILE_EXT
-        )
-        await expect(projectMenuButton).not.toContainText('fileToRename.kcl')
-
-        await u.openKclCodePanel()
-        await expect(codeLocator).toContainText('fillet(')
-      })
+    await test.step('Rename the file', async () => {
+      await fileToRename.click({ button: 'right' })
+      await renameMenuItem.click()
+      await expect(renameInput).toBeVisible()
+      await renameInput.fill(newFileName)
+      await page.keyboard.press('Enter')
     })
 
-    test(`A folder you're not inside`, async ({
-      folderSetupFn,
-      page,
-      fs,
-      scene,
-      cmdBar,
-    }, testInfo) => {
-      const { dir } = await folderSetupFn(async (dir) => {
-        await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
-        await fs.mkdir(path.join(dir, 'Test Project', 'folderToRename'), {
-          recursive: true,
-        })
-        const testData = await nodeFsP.readFile(
-          executorInputPath('basic_fillet_cube_end.kcl')
-        )
-        await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
-        const testData2 = await nodeFsP.readFile(
-          executorInputPath('cylinder.kcl')
-        )
-        await fs.writeFile(
-          path.join(
-            dir,
-            'Test Project',
-            'folderToRename',
-            'someFileWithin.kcl'
-          ),
-          testData2
-        )
-      })
-
-      const u = await getUtils(page)
-      await page.setViewportSize({ width: 1200, height: 500 })
-      page.on('console', console.log)
-
-      // Constants and locators
-      const projectLink = page.getByText('Test Project')
-      const projectMenuButton = page.getByTestId('project-sidebar-toggle')
-      const folderToRename = u.locatorFolder('folderToRename')
-      const renamedFolder = u.locatorFolder('newFolderName')
-      const renameMenuItem = page.getByRole('button', { name: 'Rename' })
-      const originalFolderName = 'folderToRename'
-      const renameInput = page.getByPlaceholder(originalFolderName)
-      const newFolderName = 'newFolderName'
-      const checkUnRenamedFolderFS = async () => {
-        const folderPath = path.join(dir, 'Test Project', originalFolderName)
-        return await exists(fs, folderPath)
-      }
-      const checkRenamedFolderFS = async () => {
-        const folderPath = path.join(dir, 'Test Project', newFolderName)
-        return await exists(fs, folderPath)
-      }
-
-      await test.step('Open project and file pane', async () => {
-        await expect(projectLink).toBeVisible()
-        await projectLink.click()
-        await scene.settled(cmdBar)
-
-        await expect(projectMenuButton).toBeVisible()
-        await expect(projectMenuButton).toContainText('main.kcl')
-
-        const url = page.url()
-        expect(url).toContain('main.kcl')
-        expect(url).not.toContain('folderToRename')
-
-        await u.openFilePanel()
-        await expect(folderToRename).toBeVisible()
-        expect(await checkUnRenamedFolderFS()).toBeTruthy()
-        expect(await checkRenamedFolderFS()).toBeFalsy()
-      })
-
-      await test.step('Rename the folder', async () => {
-        await folderToRename.click({ button: 'right' })
-        await expect(renameMenuItem).toBeVisible()
-        await renameMenuItem.click()
-        await expect(renameInput).toBeVisible()
-        await renameInput.fill(newFolderName)
-        await page.keyboard.press('Enter')
-      })
-
-      await test.step('Verify the folder is renamed, and no navigation occurred', async () => {
-        const url = page.url()
-        expect(url).toContain('main.kcl')
-        expect(url).not.toContain('folderToRename')
-
-        await expect(projectMenuButton).toContainText('main.kcl')
-        await expect(renamedFolder).toBeVisible()
-        await expect(folderToRename).not.toBeAttached()
-        expect(await checkUnRenamedFolderFS()).toBeFalsy()
-        expect(await checkRenamedFolderFS()).toBeTruthy()
-      })
+    await test.step('Verify the file is renamed', async () => {
+      await expect(fileToRename).not.toBeAttached()
+      await expect(renamedFile).toBeVisible()
+      expect(await checkUnRenamedFS()).toBeFalsy()
+      expect(await checkRenamedFS()).toBeTruthy()
     })
 
-    test(`A folder you are inside`, async ({
-      page,
-      folderSetupFn,
-      fs,
-      scene,
-      cmdBar,
-    }, testInfo) => {
-      const { dir } = await folderSetupFn(async (dir) => {
-        await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
-        await fs.mkdir(path.join(dir, 'Test Project', 'folderToRename'), {
-          recursive: true,
-        })
-        const testData = await nodeFsP.readFile(
-          executorInputPath('basic_fillet_cube_end.kcl')
-        )
-        await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
-        const testData2 = await nodeFsP.readFile(
-          executorInputPath('cylinder.kcl')
-        )
-        await fs.writeFile(
-          path.join(
-            dir,
-            'Test Project',
-            'folderToRename',
-            'someFileWithin.kcl'
-          ),
-          testData2
-        )
-      })
+    await test.step('Verify we navigated', async () => {
+      await expect(projectMenuButton).toContainText(newFileName + FILE_EXT)
+      const url = page.url()
+      expect(url).toContain(newFileName)
+      await expect(projectMenuButton).not.toContainText('fileToRename.kcl')
+      await expect(projectMenuButton).not.toContainText('main.kcl')
+      expect(url).not.toContain('fileToRename.kcl')
+      expect(url).not.toContain('main.kcl')
 
-      const u = await getUtils(page)
-      await page.setViewportSize({ width: 1200, height: 500 })
-      page.on('console', console.log)
-
-      // Constants and locators
-      const projectLink = page.getByText('Test Project')
-      const projectMenuButton = page.getByTestId('project-sidebar-toggle')
-      const folderToRename = u.locatorFolder('folderToRename')
-      const renamedFolder = u.locatorFolder('newFolderName')
-      const fileWithinFolder = u.locatorFile('someFileWithin.kcl')
-      const renameMenuItem = page.getByRole('button', { name: 'Rename' })
-      const originalFolderName = 'folderToRename'
-      const renameInput = page.getByPlaceholder(originalFolderName)
-      const newFolderName = 'newFolderName'
-      const checkUnRenamedFolderFS = async () => {
-        const folderPath = path.join(dir, 'Test Project', originalFolderName)
-        return await exists(fs, folderPath)
-      }
-      const checkRenamedFolderFS = async () => {
-        const folderPath = path.join(dir, 'Test Project', newFolderName)
-        return await exists(fs, folderPath)
-      }
-
-      await test.step('Open project and navigate into folder', async () => {
-        await expect(projectLink).toBeVisible()
-        await projectLink.click()
-        await scene.settled(cmdBar)
-
-        await expect(projectMenuButton).toBeVisible()
-        await expect(projectMenuButton).toContainText('main.kcl')
-
-        const url = page.url()
-        expect(url).toContain('main.kcl')
-        expect(url).not.toContain('folderToRename')
-
-        await u.openFilePanel()
-        await expect(folderToRename).toBeVisible()
-        await folderToRename.click()
-        await expect(fileWithinFolder).toBeVisible()
-        await fileWithinFolder.click()
-
-        await expect(projectMenuButton).toContainText('someFileWithin.kcl')
-        const newUrl = page.url()
-        expect(newUrl).toContain('folderToRename')
-        expect(newUrl).toContain('someFileWithin.kcl')
-        expect(newUrl).not.toContain('main.kcl')
-        expect(await checkUnRenamedFolderFS()).toBeTruthy()
-        expect(await checkRenamedFolderFS()).toBeFalsy()
-      })
-
-      await test.step('Rename the folder', async () => {
-        await page.waitForTimeout(1000)
-        await folderToRename.click({ button: 'right' })
-        await expect(renameMenuItem).toBeVisible()
-        await renameMenuItem.click()
-        await expect(renameInput).toBeVisible()
-        await renameInput.fill(newFolderName)
-        await page.keyboard.press('Enter')
-      })
-
-      await test.step('Verify the folder is renamed, and navigated to new path', async () => {
-        await expect(projectMenuButton).toContainText('someFileWithin.kcl')
-        await expect(renamedFolder).toBeVisible()
-        await expect(folderToRename).not.toBeAttached()
-
-        expect(await checkUnRenamedFolderFS()).toBeFalsy()
-        expect(await checkRenamedFolderFS()).toBeTruthy()
-      })
+      await u.openKclCodePanel()
+      await expect(codeLocator).toContainText('circle(')
     })
-  }
-)
+  })
+
+  test('A file you do not have open', async ({
+    folderSetupFn,
+    page,
+    fs,
+    scene,
+    cmdBar,
+  }, testInfo) => {
+    const { dir } = await folderSetupFn(async (dir) => {
+      await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
+      const testData = await nodeFsP.readFile(
+        executorInputPath('basic_fillet_cube_end.kcl')
+      )
+      await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
+      const testData2 = await nodeFsP.readFile(
+        executorInputPath('cylinder.kcl')
+      )
+      await fs.writeFile(
+        path.join(dir, 'Test Project', 'fileToRename.kcl'),
+        testData2
+      )
+    })
+    const u = await getUtils(page)
+    await page.setViewportSize({ width: 1200, height: 500 })
+    page.on('console', console.log)
+
+    // Constants and locators
+    const newFileName = 'newFileName'
+    const checkUnRenamedFS = async () => {
+      const filePath = path.join(dir, 'Test Project', 'fileToRename.kcl')
+      return await exists(fs, filePath)
+    }
+    const checkRenamedFS = async () => {
+      const filePath = path.join(dir, 'Test Project', `${newFileName}.kcl`)
+      return await exists(fs, filePath)
+    }
+    const projectLink = page.getByText('Test Project')
+    const projectMenuButton = page.getByTestId('project-sidebar-toggle')
+    const fileToRename = u.locatorFile('fileToRename.kcl')
+    const renamedFile = u.locatorFile(newFileName + FILE_EXT)
+    const renameMenuItem = page.getByRole('button', { name: 'Rename' })
+    const renameInput = page.getByPlaceholder('fileToRename.kcl')
+    const codeLocator = page.locator('.cm-content')
+
+    await test.step('Open project and file pane', async () => {
+      await expect(projectLink).toBeVisible()
+      await projectLink.click()
+      await scene.settled(cmdBar)
+
+      await expect(projectMenuButton).toBeVisible()
+      await expect(projectMenuButton).toContainText('main.kcl')
+
+      await u.openFilePanel()
+      await expect(fileToRename).toBeVisible()
+      expect(await checkUnRenamedFS()).toBeTruthy()
+      expect(await checkRenamedFS()).toBeFalsy()
+    })
+
+    await test.step('Rename the file', async () => {
+      await fileToRename.click({ button: 'right' })
+      await renameMenuItem.click()
+      await expect(renameInput).toBeVisible()
+      await renameInput.fill(newFileName)
+      await page.keyboard.press('Enter')
+    })
+
+    await test.step('Verify the file is renamed', async () => {
+      await expect(fileToRename).not.toBeAttached()
+      await expect(renamedFile).toBeVisible()
+      expect(await checkUnRenamedFS()).toBeFalsy()
+      expect(await checkRenamedFS()).toBeTruthy()
+    })
+
+    await test.step('Verify we have not navigated', async () => {
+      await expect(projectMenuButton).toContainText('main.kcl')
+      await expect(projectMenuButton).not.toContainText(newFileName + FILE_EXT)
+      await expect(projectMenuButton).not.toContainText('fileToRename.kcl')
+
+      await u.openKclCodePanel()
+      await expect(codeLocator).toContainText('fillet(')
+    })
+  })
+
+  test(`A folder you're not inside`, async ({
+    folderSetupFn,
+    page,
+    fs,
+    scene,
+    cmdBar,
+  }, testInfo) => {
+    const { dir } = await folderSetupFn(async (dir) => {
+      await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
+      await fs.mkdir(path.join(dir, 'Test Project', 'folderToRename'), {
+        recursive: true,
+      })
+      const testData = await nodeFsP.readFile(
+        executorInputPath('basic_fillet_cube_end.kcl')
+      )
+      await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
+      const testData2 = await nodeFsP.readFile(
+        executorInputPath('cylinder.kcl')
+      )
+      await fs.writeFile(
+        path.join(dir, 'Test Project', 'folderToRename', 'someFileWithin.kcl'),
+        testData2
+      )
+    })
+
+    const u = await getUtils(page)
+    await page.setViewportSize({ width: 1200, height: 500 })
+    page.on('console', console.log)
+
+    // Constants and locators
+    const projectLink = page.getByText('Test Project')
+    const projectMenuButton = page.getByTestId('project-sidebar-toggle')
+    const folderToRename = u.locatorFolder('folderToRename')
+    const renamedFolder = u.locatorFolder('newFolderName')
+    const renameMenuItem = page.getByRole('button', { name: 'Rename' })
+    const originalFolderName = 'folderToRename'
+    const renameInput = page.getByPlaceholder(originalFolderName)
+    const newFolderName = 'newFolderName'
+    const checkUnRenamedFolderFS = async () => {
+      const folderPath = path.join(dir, 'Test Project', originalFolderName)
+      return await exists(fs, folderPath)
+    }
+    const checkRenamedFolderFS = async () => {
+      const folderPath = path.join(dir, 'Test Project', newFolderName)
+      return await exists(fs, folderPath)
+    }
+
+    await test.step('Open project and file pane', async () => {
+      await expect(projectLink).toBeVisible()
+      await projectLink.click()
+      await scene.settled(cmdBar)
+
+      await expect(projectMenuButton).toBeVisible()
+      await expect(projectMenuButton).toContainText('main.kcl')
+
+      const url = page.url()
+      expect(url).toContain('main.kcl')
+      expect(url).not.toContain('folderToRename')
+
+      await u.openFilePanel()
+      await expect(folderToRename).toBeVisible()
+      expect(await checkUnRenamedFolderFS()).toBeTruthy()
+      expect(await checkRenamedFolderFS()).toBeFalsy()
+    })
+
+    await test.step('Rename the folder', async () => {
+      await folderToRename.click({ button: 'right' })
+      await expect(renameMenuItem).toBeVisible()
+      await renameMenuItem.click()
+      await expect(renameInput).toBeVisible()
+      await renameInput.fill(newFolderName)
+      await page.keyboard.press('Enter')
+    })
+
+    await test.step('Verify the folder is renamed, and no navigation occurred', async () => {
+      const url = page.url()
+      expect(url).toContain('main.kcl')
+      expect(url).not.toContain('folderToRename')
+
+      await expect(projectMenuButton).toContainText('main.kcl')
+      await expect(renamedFolder).toBeVisible()
+      await expect(folderToRename).not.toBeAttached()
+      expect(await checkUnRenamedFolderFS()).toBeFalsy()
+      expect(await checkRenamedFolderFS()).toBeTruthy()
+    })
+  })
+
+  test(`A folder you are inside`, async ({
+    page,
+    folderSetupFn,
+    fs,
+    scene,
+    cmdBar,
+  }, testInfo) => {
+    const { dir } = await folderSetupFn(async (dir) => {
+      await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
+      await fs.mkdir(path.join(dir, 'Test Project', 'folderToRename'), {
+        recursive: true,
+      })
+      const testData = await nodeFsP.readFile(
+        executorInputPath('basic_fillet_cube_end.kcl')
+      )
+      await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
+      const testData2 = await nodeFsP.readFile(
+        executorInputPath('cylinder.kcl')
+      )
+      await fs.writeFile(
+        path.join(dir, 'Test Project', 'folderToRename', 'someFileWithin.kcl'),
+        testData2
+      )
+    })
+
+    const u = await getUtils(page)
+    await page.setViewportSize({ width: 1200, height: 500 })
+    page.on('console', console.log)
+
+    // Constants and locators
+    const projectLink = page.getByText('Test Project')
+    const projectMenuButton = page.getByTestId('project-sidebar-toggle')
+    const folderToRename = u.locatorFolder('folderToRename')
+    const renamedFolder = u.locatorFolder('newFolderName')
+    const fileWithinFolder = u.locatorFile('someFileWithin.kcl')
+    const renameMenuItem = page.getByRole('button', { name: 'Rename' })
+    const originalFolderName = 'folderToRename'
+    const renameInput = page.getByPlaceholder(originalFolderName)
+    const newFolderName = 'newFolderName'
+    const checkUnRenamedFolderFS = async () => {
+      const folderPath = path.join(dir, 'Test Project', originalFolderName)
+      return await exists(fs, folderPath)
+    }
+    const checkRenamedFolderFS = async () => {
+      const folderPath = path.join(dir, 'Test Project', newFolderName)
+      return await exists(fs, folderPath)
+    }
+
+    await test.step('Open project and navigate into folder', async () => {
+      await expect(projectLink).toBeVisible()
+      await projectLink.click()
+      await scene.settled(cmdBar)
+
+      await expect(projectMenuButton).toBeVisible()
+      await expect(projectMenuButton).toContainText('main.kcl')
+
+      const url = page.url()
+      expect(url).toContain('main.kcl')
+      expect(url).not.toContain('folderToRename')
+
+      await u.openFilePanel()
+      await expect(folderToRename).toBeVisible()
+      await folderToRename.click()
+      await expect(fileWithinFolder).toBeVisible()
+      await fileWithinFolder.click()
+
+      await expect(projectMenuButton).toContainText('someFileWithin.kcl')
+      const newUrl = page.url()
+      expect(newUrl).toContain('folderToRename')
+      expect(newUrl).toContain('someFileWithin.kcl')
+      expect(newUrl).not.toContain('main.kcl')
+      expect(await checkUnRenamedFolderFS()).toBeTruthy()
+      expect(await checkRenamedFolderFS()).toBeFalsy()
+    })
+
+    await test.step('Rename the folder', async () => {
+      await page.waitForTimeout(1000)
+      await folderToRename.click({ button: 'right' })
+      await expect(renameMenuItem).toBeVisible()
+      await renameMenuItem.click()
+      await expect(renameInput).toBeVisible()
+      await renameInput.fill(newFolderName)
+      await page.keyboard.press('Enter')
+    })
+
+    await test.step('Verify the folder is renamed, and navigated to new path', async () => {
+      await expect(projectMenuButton).toContainText('someFileWithin.kcl')
+      await expect(renamedFolder).toBeVisible()
+      await expect(folderToRename).not.toBeAttached()
+
+      expect(await checkUnRenamedFolderFS()).toBeFalsy()
+      expect(await checkRenamedFolderFS()).toBeTruthy()
+    })
+  })
+})
 
 test.describe(
   'Deleting items from the file pane',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   () => {
     test(
       `delete file when main.kcl exists, navigate to main.kcl`,
@@ -969,142 +946,138 @@ test(
     })
   }
 )
-test.describe(
-  'Drag and drop moves are undoable',
-  { tag: ['@web', '@desktop'] },
-  () => {
-    // Flakey. The file move happens slow enough a user or test can click on the
-    // file before it moves. Not flakey enough to warrant skipping.
-    test('dragging a file moves it and undo restores it', async ({
-      folderSetupFn,
-      page,
-      homePage,
-      toolbar,
-      editor,
-      fs,
-      scene,
-      cmdBar,
-    }) => {
-      await folderSetupFn(async (dir) => {
-        const projectDir = path.join(dir, 'Drag File Project')
-        await fs.mkdir(path.join(projectDir, 'target'), { recursive: true })
-        const testData = await nodeFsP.readFile(
-          executorInputPath('basic_fillet_cube_end.kcl')
-        )
-        await fs.writeFile(path.join(projectDir, 'main.kcl'), testData)
+test.describe('Drag and drop moves are undoable', { tag: ['@desktop'] }, () => {
+  // Flakey. The file move happens slow enough a user or test can click on the
+  // file before it moves. Not flakey enough to warrant skipping.
+  test('dragging a file moves it and undo restores it', async ({
+    folderSetupFn,
+    page,
+    homePage,
+    toolbar,
+    editor,
+    fs,
+    scene,
+    cmdBar,
+  }) => {
+    await folderSetupFn(async (dir) => {
+      const projectDir = path.join(dir, 'Drag File Project')
+      await fs.mkdir(path.join(projectDir, 'target'), { recursive: true })
+      const testData = await nodeFsP.readFile(
+        executorInputPath('basic_fillet_cube_end.kcl')
+      )
+      await fs.writeFile(path.join(projectDir, 'main.kcl'), testData)
 
-        const testData2 = await nodeFsP.readFile(
-          executorInputPath('cylinder.kcl')
-        )
-        await fs.writeFile(path.join(projectDir, 'fileToMove.kcl'), testData2)
-      })
+      const testData2 = await nodeFsP.readFile(
+        executorInputPath('cylinder.kcl')
+      )
+      await fs.writeFile(path.join(projectDir, 'fileToMove.kcl'), testData2)
+    })
 
-      const u = await getUtils(page)
+    const u = await getUtils(page)
 
-      const fileToMove = u.locatorFile('fileToMove.kcl')
-      const targetFolder = u.locatorFolder('target')
+    const fileToMove = u.locatorFile('fileToMove.kcl')
+    const targetFolder = u.locatorFolder('target')
 
-      await homePage.openProject('Drag File Project')
-      await scene.settled(cmdBar)
+    await homePage.openProject('Drag File Project')
+    await scene.settled(cmdBar)
 
-      await u.openFilePanel()
+    await u.openFilePanel()
+
+    await expect(fileToMove).toBeVisible()
+    await expect(targetFolder).toBeVisible()
+
+    await test.step('Move and ensure that the file lands where it should', async () => {
+      await fileToMove.dragTo(targetFolder)
+
+      await toolbar.ensureFolderOpen(targetFolder, true)
+      await expect(u.locatorFile('fileToMove.kcl')).toBeVisible()
+      await toolbar.ensureFolderOpen(targetFolder, false)
+    })
+
+    await test.step('Undo and ensure the file returns and has content', async () => {
+      await page.keyboard.down('ControlOrMeta')
+      await page.keyboard.press('KeyZ')
+      await page.keyboard.up('ControlOrMeta')
 
       await expect(fileToMove).toBeVisible()
-      await expect(targetFolder).toBeVisible()
+      await toolbar.openFile('fileToMove.kcl')
+      await expect(editor.codeContent).toContainText('circle')
+    })
+  })
 
-      await test.step('Move and ensure that the file lands where it should', async () => {
-        await fileToMove.dragTo(targetFolder)
-
-        await toolbar.ensureFolderOpen(targetFolder, true)
-        await expect(u.locatorFile('fileToMove.kcl')).toBeVisible()
-        await toolbar.ensureFolderOpen(targetFolder, false)
+  test('dragging a folder moves it and undo restores it', async ({
+    folderSetupFn,
+    page,
+    homePage,
+    toolbar,
+    editor,
+    fs,
+    scene,
+    cmdBar,
+  }) => {
+    await folderSetupFn(async (dir) => {
+      const projectDir = path.join(dir, 'Drag Folder Project')
+      await fs.mkdir(path.join(projectDir, 'folderToMove'), {
+        recursive: true,
       })
-
-      await test.step('Undo and ensure the file returns and has content', async () => {
-        await page.keyboard.down('ControlOrMeta')
-        await page.keyboard.press('KeyZ')
-        await page.keyboard.up('ControlOrMeta')
-
-        await expect(fileToMove).toBeVisible()
-        await toolbar.openFile('fileToMove.kcl')
-        await expect(editor.codeContent).toContainText('circle')
+      await fs.mkdir(path.join(projectDir, 'targetFolder'), {
+        recursive: true,
       })
+      const testData = await nodeFsP.readFile(
+        executorInputPath('basic_fillet_cube_end.kcl')
+      )
+      await fs.writeFile(path.join(projectDir, 'main.kcl'), testData)
+
+      const testData2 = await nodeFsP.readFile(
+        executorInputPath('cylinder.kcl')
+      )
+      await fs.writeFile(
+        path.join(projectDir, 'folderToMove', 'inside.kcl'),
+        testData2
+      )
     })
 
-    test('dragging a folder moves it and undo restores it', async ({
-      folderSetupFn,
-      page,
-      homePage,
-      toolbar,
-      editor,
-      fs,
-      scene,
-      cmdBar,
-    }) => {
-      await folderSetupFn(async (dir) => {
-        const projectDir = path.join(dir, 'Drag Folder Project')
-        await fs.mkdir(path.join(projectDir, 'folderToMove'), {
-          recursive: true,
-        })
-        await fs.mkdir(path.join(projectDir, 'targetFolder'), {
-          recursive: true,
-        })
-        const testData = await nodeFsP.readFile(
-          executorInputPath('basic_fillet_cube_end.kcl')
-        )
-        await fs.writeFile(path.join(projectDir, 'main.kcl'), testData)
+    const u = await getUtils(page)
 
-        const testData2 = await nodeFsP.readFile(
-          executorInputPath('cylinder.kcl')
-        )
-        await fs.writeFile(
-          path.join(projectDir, 'folderToMove', 'inside.kcl'),
-          testData2
-        )
-      })
+    const folderToMove = u.locatorFolder('folderToMove')
+    const targetFolder = u.locatorFolder('targetFolder')
+    const movedFile = u.locatorFile('inside.kcl')
 
-      const u = await getUtils(page)
+    await homePage.openProject('Drag Folder Project')
+    await scene.settled(cmdBar)
 
-      const folderToMove = u.locatorFolder('folderToMove')
-      const targetFolder = u.locatorFolder('targetFolder')
-      const movedFile = u.locatorFile('inside.kcl')
+    await u.openFilePanel()
 
-      await homePage.openProject('Drag Folder Project')
-      await scene.settled(cmdBar)
+    await expect(folderToMove).toBeVisible()
+    await expect(targetFolder).toBeVisible()
 
-      await u.openFilePanel()
+    await test.step('Move folder and ensure it lands where it, with contents intact', async () => {
+      await folderToMove.dragTo(targetFolder)
+
+      await toolbar.ensureFolderOpen(targetFolder, true)
+      await expect(folderToMove).toBeVisible()
+      await toolbar.ensureFolderOpen(folderToMove, true)
+      await expect(movedFile).toBeVisible()
+      await toolbar.openFile('inside.kcl')
+      await expect(editor.codeContent).toContainText('circle')
+      await toolbar.ensureFolderOpen(targetFolder, false)
+    })
+
+    await test.step('Undo and ensure the folder returns and has content', async () => {
+      await page.keyboard.down('ControlOrMeta')
+      await page.keyboard.press('KeyZ')
+      await page.keyboard.up('ControlOrMeta')
 
       await expect(folderToMove).toBeVisible()
-      await expect(targetFolder).toBeVisible()
-
-      await test.step('Move folder and ensure it lands where it, with contents intact', async () => {
-        await folderToMove.dragTo(targetFolder)
-
-        await toolbar.ensureFolderOpen(targetFolder, true)
-        await expect(folderToMove).toBeVisible()
-        await toolbar.ensureFolderOpen(folderToMove, true)
-        await expect(movedFile).toBeVisible()
-        await toolbar.openFile('inside.kcl')
-        await expect(editor.codeContent).toContainText('circle')
-        await toolbar.ensureFolderOpen(targetFolder, false)
-      })
-
-      await test.step('Undo and ensure the folder returns and has content', async () => {
-        await page.keyboard.down('ControlOrMeta')
-        await page.keyboard.press('KeyZ')
-        await page.keyboard.up('ControlOrMeta')
-
-        await expect(folderToMove).toBeVisible()
-        await toolbar.ensureFolderOpen(folderToMove, true)
-        await expect(movedFile).toBeVisible()
-      })
+      await toolbar.ensureFolderOpen(folderToMove, true)
+      await expect(movedFile).toBeVisible()
     })
-  }
-)
+  })
+})
 
 test.describe(
   'Undo and redo do not keep history when navigating between files',
-  { tag: ['@web', '@desktop'] },
+  { tag: ['@desktop'] },
   () => {
     test(`open a file, change something, open a different file, hitting undo should do nothing`, async ({
       folderSetupFn,

@@ -122,6 +122,7 @@ export function OpenedProject() {
   useEffect(() => {
     if (
       projects &&
+      projects.length > 0 &&
       projects.every((p) => p.name !== projectName) &&
       [
         SystemIOMachineStates.creatingProject,
@@ -129,6 +130,10 @@ export function OpenedProject() {
         SystemIOMachineStates.importFileFromURL,
       ].includes(lastOperation) === false
     ) {
+      void navigate(PATHS.HOME)
+    }
+
+    if (projects && projects.length === 0) {
       void navigate(PATHS.HOME)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -377,7 +377,7 @@ export const systemIOMachine = setup({
   actors: {
     [SystemIOMachineActors.readFoldersFromProjectDirectory]: fromPromise(
       async ({ input: context }: { input: SystemIOContext }) => {
-        return undefined
+        return [] as Project[]
       }
     ),
     [SystemIOMachineActors.createProject]: fromPromise(

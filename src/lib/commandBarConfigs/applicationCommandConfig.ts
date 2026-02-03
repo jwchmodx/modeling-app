@@ -159,7 +159,7 @@ export function createApplicationCommands({
         const isProjectNew = !!data.newProjectName
         const requestedProjectName = data.newProjectName || data.projectName
         const uniqueNameIfNeeded = isProjectNew
-          ? getUniqueProjectName(requestedProjectName, folders)
+          ? getUniqueProjectName(requestedProjectName, folders ?? [])
           : requestedProjectName
 
         if (data.source === 'kcl-samples') {
@@ -274,6 +274,8 @@ export function createApplicationCommands({
         options: (_, _context) => {
           const { folders } = systemIOActor.getSnapshot().context
           const options: CommandArgumentOption<string>[] = []
+          if (!folders) return options
+
           folders.forEach((folder) => {
             options.push({
               name: folder.name,
@@ -332,6 +334,7 @@ export function createApplicationCommands({
     onSubmit: (data) => {
       if (data) {
         const folders = systemIOActor.getSnapshot().context.folders
+        if (!folders) return
         const kclSample = findKclSample(data.sample)
         if (!kclSample) {
           toast.error(

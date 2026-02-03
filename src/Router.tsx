@@ -8,6 +8,10 @@ import {
   redirect,
 } from 'react-router-dom'
 
+import fsZds from '@src/lib/fs-zds'
+import path from 'path'
+import { loadAndValidateSettings } from '@src/lib/settings/settingsUtils'
+import { SystemIOMachineEvents } from '@src/machines/systemIO/utils'
 import { OpenedProject } from '@src/components/OpenedProject'
 import RootLayout from '@src/Root'
 import { CommandBar } from '@src/components/CommandBar/CommandBar'
@@ -61,9 +65,48 @@ export const Router = () => {
             {
               path: PATHS.INDEX,
               errorElement: <ErrorPage />,
-              loader: async ({ request }) => {
+              loader: async ({ request, params }) => {
                 const url = new URL(request.url)
-                return redirect(PATHS.HOME + (url.search || ''))
+                if (window.electron) {
+                  return redirect(PATHS.HOME + (url.search || ''))
+                }
+      
+                const wasmInstance = await kclManager.wasmInstancePromise
+                const defaultProjectName = 'demo-project'
+      
+                const settings = await loadAndValidateSettings(
+                  wasmInstance,
+                  undefined
+                )
+      
+                const requestedProjectName = path.resolve(
+                  settings.settings.app.projectDirectory.current,
+                  defaultProjectName
+                )
+      
+                // We have to create and/or navigate to a project on web.
+                try {
+                  await fsZds.stat(requestedProjectName)
+                  systemIOActor.send({
+                    type: SystemIOMachineEvents.navigateToProject,
+                    data: { requestedProjectName },
+                  })
+                } catch {
+                  systemIOActor.send({
+                    type: SystemIOMachineEvents.bulkCreateKCLFilesAndNavigateToProject,
+                    data: {
+                      requestedProjectName,
+                      files: [
+                        {
+                          requestedFileName: 'main.kcl',
+                          requestedProjectName: defaultProjectName,
+                          requestedCode:
+                            '// This is the code editor. Code will appear here as you sketch!',
+                        },
+                      ],
+                    },
+                  })
+                }
               },
             },
             {

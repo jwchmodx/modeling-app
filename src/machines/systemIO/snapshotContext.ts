@@ -11,7 +11,7 @@ export function getAllSubDirectoriesAtProjectRoot(
   const subDirectories: FileEntry[] = []
   const { folders } = context
 
-  const projectFolder = folders.find((folder) => {
+  const projectFolder = (folders ?? []).find((folder) => {
     return folder.name === projectFolderName
   })
 
@@ -44,7 +44,7 @@ export function listAllImportFilesWithinProject(
 ) {
   const relativeFilePaths = []
   // copy the folders
-  let projectFolder = context.folders.find((folder) => {
+  let projectFolder = (context.folders ?? []).find((folder) => {
     return folder.name === projectFolderName
   })
   const clonedProjectFolder = structuredClone(projectFolder)

@@ -20,6 +20,7 @@ import { kclErrorsByFilename } from '@src/lang/errors'
 import { relevantFileExtensions } from '@src/lang/wasmUtils'
 import { FILE_EXT } from '@src/lib/constants'
 import { sortFilesAndDirectories } from '@src/lib/desktopFS'
+import path from 'path'
 import {
   desktopSafePathJoin,
   desktopSafePathSplit,
@@ -752,11 +753,8 @@ export const ProjectExplorer = ({
                   const absolutePathToParentDirectory = getParentAbsolutePath(
                     row.path
                   )
-                  const oldPath = window.electron?.path.join(
-                    absolutePathToParentDirectory,
-                    name
-                  )
-                  const newPath = window.electron?.path.join(
+                  const oldPath = path.join(absolutePathToParentDirectory, name)
+                  const newPath = path.join(
                     absolutePathToParentDirectory,
                     requestedName
                   )

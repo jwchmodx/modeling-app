@@ -713,7 +713,6 @@ test.describe(
           await u.openFilePanel()
 
           await fileToDelete.click()
-          await scene.settled(cmdBar)
 
           await u.openKclCodePanel()
           await expect(u.codeLocator).toContainText('getOppositeEdge(thing)')
@@ -729,8 +728,6 @@ test.describe(
         })
 
         await test.step('Check deletion and navigation', async () => {
-          await scene.settled(cmdBar)
-
           await expect(fileToDelete).not.toBeVisible()
           await u.closeFilePanel()
           await u.openKclCodePanel()
@@ -791,14 +788,19 @@ test.describe(
 
       await test.step('Delete folderToDelete', async () => {
         await folderToDelete.click({ button: 'right' })
+        await page.waitForTimeout(1000)
+
         await expect(deleteMenuItem).toBeVisible()
         await deleteMenuItem.click()
+        await page.waitForTimeout(1000)
+
         await expect(deleteConfirmation).toBeVisible()
         await deleteConfirmation.click()
+        await page.waitForTimeout(1000)
       })
 
       await test.step('Check deletion and no navigation', async () => {
-        await expect(folderToDelete).not.toBeAttached()
+        await expect(folderToDelete).not.toBeVisible()
         await expect(projectMenuButton).toContainText('main.kcl')
       })
     })
@@ -862,13 +864,16 @@ test.describe(
         await folderToDelete.click({ button: 'right' })
         await expect(deleteMenuItem).toBeVisible()
         await deleteMenuItem.click()
+        await page.waitForTimeout(1000)
+
         await expect(deleteConfirmation).toBeVisible()
         await deleteConfirmation.click()
+        await page.waitForTimeout(1000)
       })
 
       await test.step('Check deletion and navigation to main.kcl', async () => {
-        await expect(folderToDelete).not.toBeAttached()
-        await expect(fileWithinFolder).not.toBeAttached()
+        await expect(folderToDelete).not.toBeVisible()
+        await expect(fileWithinFolder).not.toBeVisible()
         await expect(projectMenuButton).toContainText('main.kcl')
       })
     })

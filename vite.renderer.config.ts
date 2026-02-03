@@ -24,10 +24,10 @@ export default defineConfig((env) => {
     // Needed for electron-forge (in npm run tron:start)
     optimizeDeps: { esbuildOptions: { target: 'es2022' } },
     plugins: [
-      indexHtmlCsp(mode !== 'development'),
       nodePolyfills({
         include: ['path'],
       }),
+      indexHtmlCsp(mode !== 'development'),
       pluginExposeRenderer(name),
       viteTsconfigPaths(),
       lezer(),

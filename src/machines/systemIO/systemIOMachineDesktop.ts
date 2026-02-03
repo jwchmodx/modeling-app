@@ -783,7 +783,8 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
           // dedicated archive/restore code paths for that if we need cases
           // where we want to check with the user before going through with forcing.
           await fsZds.mkdir(path.dirname(input.target), { recursive: true })
-          await fsZds.rename(input.src, input.target)
+          await fsZds.cp(input.src, input.target, { recursive: true })
+          await fsZds.rm(input.src, { recursive: true })
         } catch (e: unknown) {
           console.log(e)
         }

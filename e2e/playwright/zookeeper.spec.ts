@@ -40,11 +40,11 @@ test.describe('Zookeeper tests', { tag: '@desktop' }, () => {
       await copilot.submitButton.click()
       await expect(copilot.placeHolderResponse).toBeVisible()
       await expect(copilot.placeHolderResponse).not.toBeVisible({
-        timeout: 120_000*2,
+        timeout: 120_000 * 2,
       })
       await expect(copilot.thinkingView).toBeVisible()
       await expect(copilot.thinkingView).not.toBeVisible({
-        timeout: 120_000*2,
+        timeout: 120_000 * 2,
       })
 
       await toolbar.closePane(DefaultLayoutPaneID.TTC)

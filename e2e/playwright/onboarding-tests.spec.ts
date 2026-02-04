@@ -6,7 +6,18 @@ test.describe('Onboarding tests', { tag: ['@desktop'] }, () => {
     homePage,
     toolbar,
     editor,
+    tronApp,
   }) => {
+    if (!tronApp) throw new Error('tronApp is missing.')
+
+    // Because our default test settings have the onboardingStatus set to 'dismissed',
+    // we must set it to empty for the tests where we want to see the onboarding UI.
+    await tronApp.cleanProjectDir({
+      app: {
+        onboarding_status: '',
+      },
+    })
+
     const tutorialWelcomeHeading = page.getByText(
       'Welcome to Zoo Design Studio'
     )

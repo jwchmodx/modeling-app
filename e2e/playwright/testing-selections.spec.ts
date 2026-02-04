@@ -98,7 +98,7 @@ test.describe('Testing selections', { tag: '@desktop' }, () => {
         },
       ] as const
       await folderSetupFn(async (dir) => {
-        const projectDir = path.join(dir, 'testDefault')
+        const projectDir = path.join(dir, 'demo-project')
         await fs.mkdir(projectDir, { recursive: true })
         await fs.writeFile(
           path.join(projectDir, 'main.kcl'),
@@ -116,7 +116,6 @@ test.describe('Testing selections', { tag: '@desktop' }, () => {
         )
       })
       await page.setBodyDimensions({ width: 1200, height: 500 })
-      await homePage.openProject('testDefault')
       await scene.settled(cmdBar)
 
       // end setup, now test hover and selects

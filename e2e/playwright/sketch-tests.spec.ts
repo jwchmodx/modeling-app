@@ -328,7 +328,7 @@ profile001 = startProfile(sketch001, at = [0.0, 0.0])`
       homePage,
     }) => {
       await folderSetupFn(async (dir) => {
-        const projectDir = path.join(dir, 'testDefault')
+        const projectDir = path.join(dir, 'demo-project')
         await fs.mkdir(projectDir, { recursive: true })
         await fs.writeFile(
           path.join(projectDir, 'main.kcl'),
@@ -344,7 +344,6 @@ sketch001 = startSketchOn(XZ)
         )
       })
 
-      await homePage.openProject('testDefault')
       await scene.settled(cmdBar)
       await toolbar.waitForFeatureTreeToBeBuilt()
 

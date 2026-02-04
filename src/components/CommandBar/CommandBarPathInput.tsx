@@ -3,15 +3,6 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import type { CommandArgument } from '@src/lib/commandTypes'
 import { useSingletons } from '@src/lib/boot'
-import { reportRejection } from '@src/lib/trap'
-import { isArray, toSync } from '@src/lib/utils'
-import { useSelector } from '@xstate/react'
-import type { OpenDialogOptions } from 'electron'
-import type { AnyStateMachine, SnapshotFrom } from 'xstate'
-
-// TODO: remove the need for this selector once we decouple all actors from React
-const machineContextSelector = (snapshot?: SnapshotFrom<AnyStateMachine>) =>
-  snapshot?.context
 
 function CommandBarPathInput({
   arg,
@@ -25,9 +16,7 @@ function CommandBarPathInput({
   stepBack: () => void
   onSubmit: (event: unknown) => void
 }) {
-  const { commandBarActor, kclManager, useCommandBarState } = useSingletons()
-  const wasmInstance = use(kclManager.wasmInstancePromise)
-  const commandBarState = useCommandBarState()
+  const { commandBarActor } = useSingletons()
   useHotkeys('mod + k, mod + /', () => commandBarActor.send({ type: 'Close' }))
   const [files, setFiles] = useState<FileList | null>(null)
 

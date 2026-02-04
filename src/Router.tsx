@@ -70,20 +70,20 @@ export const Router = () => {
                 if (window.electron) {
                   return redirect(PATHS.HOME + (url.search || ''))
                 }
-      
+
                 const wasmInstance = await kclManager.wasmInstancePromise
                 const defaultProjectName = 'demo-project'
-      
+
                 const settings = await loadAndValidateSettings(
                   wasmInstance,
                   undefined
                 )
-      
+
                 const requestedProjectName = path.resolve(
                   settings.settings.app.projectDirectory.current,
                   defaultProjectName
                 )
-      
+
                 // We have to create and/or navigate to a project on web.
                 try {
                   await fsZds.stat(requestedProjectName)

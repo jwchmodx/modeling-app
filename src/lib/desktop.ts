@@ -1,3 +1,4 @@
+import type { IElectronAPI } from '@root/interface'
 import type { User } from '@kittycad/lib'
 import fsZds from '@src/lib/fs-zds'
 import { fsZdsConstants } from '@src/lib/fs-zds/constants'
@@ -502,18 +503,18 @@ export async function writeProjectSettingsFile(
   )
 }
 
-const getAppFolderName = (electron: IElectronAPI) => {
+const getAppFolderName = (electron?: IElectronAPI) => {
   const platform =
-    electron.platform ??
-    (electron.os.isLinux
+    electron?.platform ??
+    (electron?.os.isLinux
       ? 'linux'
-      : electron.os.isMac
+      : electron?.os.isMac
         ? 'darwin'
-        : electron.os.isWindows
+        : electron?.os.isWindows
           ? 'win32'
           : 'unknown')
   return getAppFolderNameFromMetadata({
-    packageName: electron.packageJson.name,
+    packageName: electron?.packageJson.name ?? 'zoo-modeling-app',
     platform,
     isStaging: IS_STAGING,
     isStagingOrDebug: IS_STAGING_OR_DEBUG,

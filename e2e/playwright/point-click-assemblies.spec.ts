@@ -185,7 +185,9 @@ test.describe(
       toolbar: ToolbarFixture,
       cmdBar: CmdBarFixture,
       selectionType: 'scene' | 'feature-tree',
-      folderSetupFn: () => Promise<void>,
+      folderSetupFn: (
+        fn: (dir: string) => Promise<void>
+      ) => Promise<{ dir: string }>
     ) {
       const selectedObjects = selectionType === 'scene' ? '1 path' : '1 plane'
       async function selectBracket() {
@@ -589,7 +591,7 @@ test.describe(
         toolbar,
         cmdBar,
         'feature-tree',
-        folderSetupFn,
+        folderSetupFn
       )
     })
 
@@ -614,7 +616,7 @@ test.describe(
         toolbar,
         cmdBar,
         'scene',
-        folderSetupFn,
+        folderSetupFn
       )
     })
 

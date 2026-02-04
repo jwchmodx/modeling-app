@@ -1,4 +1,3 @@
-
 import { useContext } from 'react'
 import { MachineManagerContext } from '@src/components/MachineManagerProvider'
 import { isDesktop } from '@src/lib/isDesktop'

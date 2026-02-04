@@ -38,7 +38,6 @@ import {
 } from '@src/lib/layout'
 import { Themes } from '@src/lib/theme'
 import { openExternalBrowserIfDesktop } from '@src/lib/openWindow'
-import type { ModuleType } from '@src/lib/wasm_lib_wrapper'
 import type { SystemIOActor } from '@src/lib/app'
 import { useSingletons } from '@src/lib/boot'
 import type { commandBarMachine } from '@src/machines/commandBarMachine'
@@ -283,11 +282,7 @@ export const ERROR_MUST_WARN = 'Must warn user before overwrite'
  * depending on the platform and the state of the user's code.
  */
 export async function acceptOnboarding(deps: OnboardingUtilDeps) {
-  // Non-path statuses should be coerced to the start path
-  const onboardingStatus = !isOnboardingPath(deps.onboardingStatus)
-    ? onboardingStartPath
-    : deps.onboardingStatus
-  if (isDesktop()) {
+  if (window.electron) {
     /**
      * Bulk create the assembly and navigate to the project
      */
@@ -301,14 +296,9 @@ export async function acceptOnboarding(deps: OnboardingUtilDeps) {
         // Make a unique tutorial project each time
         override: true,
         requestedProjectName: ONBOARDING_PROJECT_NAME,
-        ...part,
-      })),
-      // Make a unique tutorial project each time
-      override: true,
-      requestedProjectName: ONBOARDING_PROJECT_NAME,
-      requestedSubRoute: joinRouterPaths(PATHS.ONBOARDING, onboardingStatus),
-    },
-  })
+      },
+    })
+  }
 
   return Promise.resolve()
 }

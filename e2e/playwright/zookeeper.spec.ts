@@ -61,7 +61,8 @@ test.describe('Zookeeper tests', { tag: '@desktop' }, () => {
     })
   }
 
-  test(
+  // Skip until projects view returns.
+  test.skip(
     'Web copilot happy path: new project, easy prompt, good result',
     { tag: ['@web'] },
     async ({ page, editor, homePage, scene, toolbar, cmdBar, copilot }) => {

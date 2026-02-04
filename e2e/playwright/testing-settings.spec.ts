@@ -302,6 +302,7 @@ test.describe(
         }
 
         await test.step('Check the body theme is first starting as we expect', async () => {
+          await changeShowDebugPanelFs(false)
           await expect(toolbar.debugPaneBtn).not.toBeAttached()
         })
 

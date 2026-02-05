@@ -585,7 +585,6 @@ export function createApplicationCommands({
         setLayoutCommand,
         createASampleDesktopOnly,
       ]
-    : [addKCLFileToProject, resetLayoutCommand, setLayoutCommand]
 }
 
 export function sendAddFileToProjectCommandForCurrentProject(

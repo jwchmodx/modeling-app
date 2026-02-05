@@ -1,3 +1,5 @@
+import { isKclEmptyOrOnlySettings } from '@src/lang/wasm'
+import type { ModuleType } from '@src/lib/wasm_lib_wrapper'
 import { type PropsWithChildren, useCallback, useEffect, useState } from 'react'
 import {
   type NavigateFunction,
@@ -19,7 +21,6 @@ import {
   ONBOARDING_TOAST_ID,
 } from '@src/lib/constants'
 import { browserAxialFan, fanParts } from '@src/lib/exampleKcl'
-import makeUrlPathRelative from '@src/lib/makeUrlPathRelative'
 import {
   type OnboardingPath,
   isOnboardingPath,
@@ -282,6 +283,10 @@ export const ERROR_MUST_WARN = 'Must warn user before overwrite'
  * depending on the platform and the state of the user's code.
  */
 export async function acceptOnboarding(deps: OnboardingUtilDeps) {
+  const onboardingStatus = !isOnboardingPath(deps.onboardingStatus)
+    ? onboardingStartPath
+    : deps.onboardingStatus
+
   if (window.electron) {
     /**
      * Bulk create the assembly and navigate to the project
@@ -296,11 +301,22 @@ export async function acceptOnboarding(deps: OnboardingUtilDeps) {
         // Make a unique tutorial project each time
         override: true,
         requestedProjectName: ONBOARDING_PROJECT_NAME,
+        requestedSubRoute: joinRouterPaths(PATHS.ONBOARDING, onboardingStatus),
       },
     })
+
+    return Promise.resolve()
   }
 
-  return Promise.resolve()
+  const isCodeResettable = hasResetReadyCode(
+    deps.kclManager,
+    await deps.kclManager.wasmInstancePromise
+  )
+  if (isCodeResettable) {
+    return resetCodeAndAdvanceOnboarding(deps)
+  }
+
+  return Promise.reject(new Error(ERROR_MUST_WARN))
 }
 
 /**
@@ -316,12 +332,19 @@ export async function resetCodeAndAdvanceOnboarding({
   const resolvedOnboardingStatus = !isOnboardingPath(onboardingStatus)
     ? onboardingStartPath
     : onboardingStatus
+  // (lee) We do?
   // We do want to update both the state and editor here.
   kclManager.updateCodeEditor(browserAxialFan, { shouldExecute: true })
   void navigate(
-    makeUrlPathRelative(
+    location.pathname.replace(PATHS.SETTINGS, '') +
       joinRouterPaths(String(PATHS.ONBOARDING), resolvedOnboardingStatus)
-    )
+  )
+}
+
+function hasResetReadyCode(kclManager: KclManager, wasmInstance: ModuleType) {
+  return (
+    isKclEmptyOrOnlySettings(kclManager.codeSignal.value, wasmInstance) ||
+    kclManager.codeSignal.value === browserAxialFan
   )
 }
 

@@ -81,7 +81,7 @@ test.describe('Testing selections', { tag: '@desktop' }, () => {
 
   test(
     'Testing selections (and hovers) work on sketches when NOT in sketch mode',
-    { tag: '@web' },
+    { tag: '@desktop' },
     async ({ page, homePage, scene, cmdBar, folderSetupFn, fs }) => {
       const cases = [
         {
@@ -116,6 +116,7 @@ test.describe('Testing selections', { tag: '@desktop' }, () => {
         )
       })
       await page.setBodyDimensions({ width: 1200, height: 500 })
+      await homePage.openProject('demo-project')
       await scene.settled(cmdBar)
 
       // end setup, now test hover and selects

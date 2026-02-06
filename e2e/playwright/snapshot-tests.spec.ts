@@ -42,7 +42,9 @@ const extrudeDefaultPlane = async (
   scene: SceneFixture,
   plane: string,
   fs: IZooDesignStudioFS,
-  folderSetupFn: (fn: (dir: string) => Promise<void>) => Promise<{ dir: string }>
+  folderSetupFn: (
+    fn: (dir: string) => Promise<void>
+  ) => Promise<{ dir: string }>
 ) => {
   const code = `part001 = startSketchOn(${plane})
   |> startProfile(at = [7.00, 4.40])
@@ -88,10 +90,7 @@ const extrudeDefaultPlane = async (
       '..',
       SETTINGS_FILE_NAME
     )
-    await fs.writeFile(
-      tempSettingsFilePath,
-      new TextEncoder().encode(tomlStr)
-    )
+    await fs.writeFile(tempSettingsFilePath, new TextEncoder().encode(tomlStr))
   })
 
   const u = await getUtils(page)
@@ -111,27 +110,75 @@ test.describe(
   { tag: '@snapshot' },
   () => {
     test('XY', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(context, page, cmdBar, scene, 'XY', fs, folderSetupFn)
+      await extrudeDefaultPlane(
+        context,
+        page,
+        cmdBar,
+        scene,
+        'XY',
+        fs,
+        folderSetupFn
+      )
     })
 
     test('XZ', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(context, page, cmdBar, scene, 'XZ', fs, folderSetupFn)
+      await extrudeDefaultPlane(
+        context,
+        page,
+        cmdBar,
+        scene,
+        'XZ',
+        fs,
+        folderSetupFn
+      )
     })
 
     test('YZ', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(context, page, cmdBar, scene, 'YZ', fs, folderSetupFn)
+      await extrudeDefaultPlane(
+        context,
+        page,
+        cmdBar,
+        scene,
+        'YZ',
+        fs,
+        folderSetupFn
+      )
     })
 
     test('-XY', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(context, page, cmdBar, scene, '-XY', fs, folderSetupFn)
+      await extrudeDefaultPlane(
+        context,
+        page,
+        cmdBar,
+        scene,
+        '-XY',
+        fs,
+        folderSetupFn
+      )
     })
 
     test('-XZ', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(context, page, cmdBar, scene, '-XZ', fs, folderSetupFn)
+      await extrudeDefaultPlane(
+        context,
+        page,
+        cmdBar,
+        scene,
+        '-XZ',
+        fs,
+        folderSetupFn
+      )
     })
 
     test('-YZ', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(context, page, cmdBar, scene, '-YZ', fs, folderSetupFn)
+      await extrudeDefaultPlane(
+        context,
+        page,
+        cmdBar,
+        scene,
+        '-YZ',
+        fs,
+        folderSetupFn
+      )
     })
   }
 )
@@ -179,8 +226,15 @@ test.describe(
   'Client side scene scale should match engine scale',
   { tag: '@snapshot' },
   () => {
-    test('Inch scale', async ({ page, cmdBar, scene, toolbar, fs, folderSetupFn }) => {
-      const code =  `sketch001 = startSketchOn(XZ)
+    test('Inch scale', async ({
+      page,
+      cmdBar,
+      scene,
+      toolbar,
+      fs,
+      folderSetupFn,
+    }) => {
+      const code = `sketch001 = startSketchOn(XZ)
 profile001 = startProfile(sketch001, at = [-5, -5])
   |> xLine(length = 50)
   |> tangentialArc(end = [50, 50])
@@ -496,7 +550,14 @@ test.describe('Grid visibility', { tag: '@snapshot' }, () => {
     })
   })
 
-  test('Grid turned on', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
+  test('Grid turned on', async ({
+    page,
+    context,
+    cmdBar,
+    scene,
+    fs,
+    folderSetupFn,
+  }) => {
     const tomlStr = settingsToToml({
       settings: {
         ...TEST_SETTINGS,
@@ -543,7 +604,14 @@ test.describe('Grid visibility', { tag: '@snapshot' }, () => {
 })
 
 test.describe('code color goober', { tag: '@snapshot' }, () => {
-  test('code color goober', async ({ page, context, scene, cmdBar, fs, folderSetupFn }) => {
+  test('code color goober', async ({
+    page,
+    context,
+    scene,
+    cmdBar,
+    fs,
+    folderSetupFn,
+  }) => {
     const u = await getUtils(page)
     const code = `// Create a pipe using a sweep.
 
@@ -592,7 +660,7 @@ sweepSketch = startSketchOn(XY)
     folderSetupFn,
   }) => {
     const u = await getUtils(page)
-    const code =  `// Create a pipe using a sweep.
+    const code = `// Create a pipe using a sweep.
 
 // Create a path for the sweep.
 sweepPath = startSketchOn(XZ)
@@ -640,7 +708,7 @@ sweepSketch = startSketchOn(XY)
     folderSetupFn,
   }) => {
     const u = await getUtils(page)
-    const code =  `// Create a pipe using a sweep.
+    const code = `// Create a pipe using a sweep.
 
 // Create a path for the sweep.
 sweepPath = startSketchOn(XZ)

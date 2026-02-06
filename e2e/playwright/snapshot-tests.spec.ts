@@ -2,7 +2,7 @@ import path from 'path'
 import { type IZooDesignStudioFS } from '@src/lib/fs-zds/interface'
 import type { CmdBarFixture } from '@e2e/playwright/fixtures/cmdBarFixture'
 import type { SceneFixture } from '@e2e/playwright/fixtures/sceneFixture'
-import { TEST_SETTINGS, TEST_SETTINGS_KEY } from '@e2e/playwright/storageStates'
+import { TEST_SETTINGS } from '@e2e/playwright/storageStates'
 import {
   getUtils,
   headerMasks,
@@ -187,7 +187,6 @@ test(
   'Draft rectangles should look right',
   { tag: '@snapshot' },
   async ({ page, toolbar, editor, scene, cmdBar }) => {
-    const u = await getUtils(page)
     await page.setViewportSize({ width: 1200, height: 500 })
     await scene.settled(cmdBar)
 
@@ -342,7 +341,6 @@ test(
   'Sketch on face with none z-up',
   { tag: '@snapshot' },
   async ({ page, context, cmdBar, scene, toolbar, fs, folderSetupFn }) => {
-    const u = await getUtils(page)
     const code = `part001 = startSketchOn(-XZ)
   |> startProfile(at = [1.4, 2.47])
   |> line(end = [9.31, 10.55], tag = $seg01)
@@ -398,7 +396,6 @@ test(
   'Zoom to fit on load - solid 2d',
   { tag: '@snapshot' },
   async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-    const u = await getUtils(page)
     const code = `part001 = startSketchOn(XY)
   |> startProfile(at = [-10, -10])
   |> line(end = [20, 0])
@@ -435,7 +432,6 @@ test(
   'Zoom to fit on load - solid 3d',
   { tag: '@snapshot' },
   async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-    const u = await getUtils(page)
     const code = `part001 = startSketchOn(XY)
   |> startProfile(at = [-10, -10])
   |> line(end = [20, 0])
@@ -612,7 +608,6 @@ test.describe('code color goober', { tag: '@snapshot' }, () => {
     fs,
     folderSetupFn,
   }) => {
-    const u = await getUtils(page)
     const code = `// Create a pipe using a sweep.
 
 // Create a path for the sweep.
@@ -659,7 +654,6 @@ sweepSketch = startSketchOn(XY)
     fs,
     folderSetupFn,
   }) => {
-    const u = await getUtils(page)
     const code = `// Create a pipe using a sweep.
 
 // Create a path for the sweep.
@@ -707,7 +701,6 @@ sweepSketch = startSketchOn(XY)
     fs,
     folderSetupFn,
   }) => {
-    const u = await getUtils(page)
     const code = `// Create a pipe using a sweep.
 
 // Create a path for the sweep.

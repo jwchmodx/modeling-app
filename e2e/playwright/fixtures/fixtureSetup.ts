@@ -441,7 +441,7 @@ const fixturesBasedOnProcessEnvPlatform = {
       // OPFS is isolated per instance in Playwright!
       // In the past, it wasn't: https://github.com/microsoft/playwright/issues/29901
       const projects = await fs.getPath('documents')
-      const projectDirPath = path.resolve(projects, PROJECT_FOLDER)
+      const projectDirPath = fs.resolve(projects, PROJECT_FOLDER)
       ret = async function (fn: (dir: string) => Promise<void>) {
         return fn(projectDirPath)
           .then(() => page.reload())

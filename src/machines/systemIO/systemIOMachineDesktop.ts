@@ -1,5 +1,4 @@
 import fsZds from '@src/lib/fs-zds'
-import path from 'path'
 import {
   statIsDirectory,
   canReadWriteDirectory,
@@ -78,7 +77,7 @@ const sharedBulkCreateWorkflow = async ({
       )
     }
 
-    const baseDir = path.join(
+    const baseDir = fsZds.join(
       input.context.projectDirectoryPath,
       newProjectName
     )
@@ -174,7 +173,7 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
           if (entry.startsWith('.')) {
             continue
           }
-          const projectPath = path.join(projectDirectoryPath, entry)
+          const projectPath = fsZds.join(projectDirectoryPath, entry)
 
           // if it's not a directory ignore.
           // Gotcha: statIsDirectory will work even if you do not have read write permissions on the project path
@@ -256,7 +255,7 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
         }
 
         await renameProjectDirectory(
-          path.join(input.context.projectDirectoryPath, projectName),
+          fsZds.join(input.context.projectDirectoryPath, projectName),
           newProjectName
         )
 
@@ -275,7 +274,7 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
         input: { context: SystemIOContext; requestedProjectName: string }
       }) => {
         await fsZds.rm(
-          path.join(
+          fsZds.join(
             input.context.projectDirectoryPath,
             input.requestedProjectName
           ),
@@ -334,7 +333,7 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
 
         const wasmInstance = await input.wasmInstancePromise
 
-        const baseDir = path.join(
+        const baseDir = fsZds.join(
           input.context.projectDirectoryPath,
           newProjectName
         )
@@ -394,7 +393,7 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
           requestedFileName: string
         }
       }) => {
-        const pathToRemove = path.join(
+        const pathToRemove = fsZds.join(
           input.context.projectDirectoryPath,
           input.requestedProjectName,
           input.requestedFileName
@@ -551,8 +550,8 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
           requestedFolderName,
           absolutePathToParentDirectory,
         } = input
-        const oldPath = path.join(absolutePathToParentDirectory, folderName)
-        const newPath = path.join(
+        const oldPath = fsZds.join(absolutePathToParentDirectory, folderName)
+        const newPath = fsZds.join(
           absolutePathToParentDirectory,
           requestedFolderName
         )
@@ -573,7 +572,7 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
         }
 
         // if there are any siblings with the same name, report error.
-        const entries = await fsZds.readdir(path.dirname(newPath))
+        const entries = await fsZds.readdir(fsZds.dirname(newPath))
 
         for (let entry of entries) {
           if (entry === requestedFolderName) {
@@ -610,11 +609,11 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
           absolutePathToParentDirectory,
         } = input
 
-        const oldPath = path.join(
+        const oldPath = fsZds.join(
           absolutePathToParentDirectory,
           fileNameWithExtension
         )
-        const newPath = path.join(
+        const newPath = fsZds.join(
           absolutePathToParentDirectory,
           requestedFileNameWithExtension
         )
@@ -637,7 +636,7 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
         }
 
         // if there are any siblings with the same name, report error.
-        const entries = await fsZds.readdir(path.dirname(newPath))
+        const entries = await fsZds.readdir(fsZds.dirname(newPath))
 
         for (let entry of entries) {
           if (entry === requestedFileNameWithExtension) {
@@ -782,7 +781,7 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
           // really used in our archive/restore workflow. We should make
           // dedicated archive/restore code paths for that if we need cases
           // where we want to check with the user before going through with forcing.
-          await fsZds.mkdir(path.dirname(input.target), { recursive: true })
+          await fsZds.mkdir(fsZds.dirname(input.target), { recursive: true })
           await fsZds.cp(input.src, input.target, { recursive: true })
           await fsZds.rm(input.src, { recursive: true })
         } catch (e: unknown) {
@@ -802,8 +801,8 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
       // We need the settings path to find the sibling `ml-conversations.json`
       try {
         const json = await fsZds.readFile(
-          path.join(
-            path.dirname(await getAppSettingsFilePath()),
+          fsZds.join(
+            fsZds.dirname(await getAppSettingsFilePath()),
             ML_CONVERSATIONS_FILE_NAME
           ),
           { encoding: 'utf-8' }
@@ -836,8 +835,8 @@ export const systemIOMachineDesktop = systemIOMachine.provide({
         const json = mlConversationsToJson(next)
         const te = new TextEncoder()
         await fsZds.writeFile(
-          path.join(
-            path.dirname(await getAppSettingsFilePath()),
+          fsZds.join(
+            fsZds.dirname(await getAppSettingsFilePath()),
             ML_CONVERSATIONS_FILE_NAME
           ),
           te.encode(json)

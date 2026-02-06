@@ -85,7 +85,7 @@ const extrudeDefaultPlane = async (
       path.join(projectDir, 'main.kcl'),
       new TextEncoder().encode(code)
     )
-    const tempSettingsFilePath = path.resolve(
+    const tempSettingsFilePath = fs.resolve(
       projectDir,
       '..',
       SETTINGS_FILE_NAME
@@ -302,7 +302,7 @@ profile001 = startProfile(sketch001, at = [-5, -5])
           path.join(projectDir, 'main.kcl'),
           new TextEncoder().encode(code)
         )
-        const tempSettingsFilePath = path.resolve(
+        const tempSettingsFilePath = fs.resolve(
           projectDir,
           '..',
           SETTINGS_FILE_NAME
@@ -570,7 +570,7 @@ test.describe('Grid visibility', { tag: '@snapshot' }, () => {
         path.join(projectDir, 'main.kcl'),
         new TextEncoder().encode('')
       )
-      const tempSettingsFilePath = path.resolve(
+      const tempSettingsFilePath = fs.resolve(
         projectDir,
         '..',
         SETTINGS_FILE_NAME

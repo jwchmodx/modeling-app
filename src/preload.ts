@@ -9,7 +9,6 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 import type { Channel } from '@src/channels'
 import type { WebContentSendPayload } from '@src/menu/channels'
-import { join } from 'node:path'
 
 const typeSafeIpcRendererOn = (
   channel: Channel,
@@ -142,8 +141,8 @@ export async function move(
       const bundledContentsResults = await Promise.all(
         sourceContents.map((relPath) =>
           move(
-            join(source.toString(), relPath),
-            join(destination.toString(), relPath)
+            path.join(source.toString(), relPath),
+            path.join(destination.toString(), relPath)
           )
         )
       )
@@ -309,7 +308,7 @@ contextBridge.exposeInMainWorld('electron', {
   arch: process.arch,
   platform: process.platform,
   version: process.version,
-  join: path.join.bind(path),
+  path: path,
   takeElectronWindowScreenshot,
   os: {
     isMac,

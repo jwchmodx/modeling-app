@@ -525,14 +525,14 @@ export const getAppSettingsFilePath = async () => {
   const isTestEnv = env().NODE_ENV === 'test'
 
   const appConfig = await fsZds.getPath('appData')
-  let fullPath = path.resolve(appConfig, getAppFolderName())
+  let fullPath = fsZds.resolve(appConfig, getAppFolderName())
 
   if (isTestEnv && window.electron) {
     const testSettingsPath = await window.electron.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
 
-    fullPath = path.resolve(testSettingsPath, '..')
+    fullPath = fsZds.resolve(testSettingsPath, '..')
   }
 
   try {
@@ -554,7 +554,7 @@ export const getEnvironmentConfigurationFolderPath = async () => {
     const testSettingsPath = await window.electron?.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
-    return path.resolve(testSettingsPath, '..')
+    return fsZds.resolve(testSettingsPath, '..')
   }
 
   return path.join(
@@ -590,7 +590,7 @@ export const getEnvironmentFilePath = async () => {
     const testSettingsPath = await window.electron.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
-    fullPath = path.resolve(testSettingsPath, '..')
+    fullPath = fsZds.resolve(testSettingsPath, '..')
   }
 
   try {
@@ -614,7 +614,7 @@ const getTelemetryFilePath = async () => {
     const testSettingsPath = await window.electron.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
-    fullPath = path.resolve(testSettingsPath, '..')
+    fullPath = fsZds.resolve(testSettingsPath, '..')
   }
 
   try {
@@ -638,7 +638,7 @@ const getRawTelemetryFilePath = async () => {
     const testSettingsPath = await window.electron.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
-    fullPath = path.resolve(testSettingsPath, '..')
+    fullPath = fsZds.resolve(testSettingsPath, '..')
   }
 
   try {

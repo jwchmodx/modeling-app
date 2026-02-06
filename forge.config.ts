@@ -10,7 +10,7 @@ const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
     executableName: 'zoo-modeling-app',
-    icon: path.resolve(rootDir, 'assets', 'icon'),
+    icon: fsZds.resolve(rootDir, 'assets', 'icon'),
   },
   rebuildConfig: {},
   makers: [],

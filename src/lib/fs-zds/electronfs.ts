@@ -16,6 +16,9 @@ const impl: IZooDesignStudioFS =
   typeof window === 'undefined' || window.electron === undefined
     ? noopfs.impl
     : {
+        resolve: window.electron.path.resolve,
+        join: window.electron.path.join,
+        dirname: window.electron.path.dirname,
         getPath: window.electron.getPath,
         access: window.electron.access,
         cp: window.electron.cp,

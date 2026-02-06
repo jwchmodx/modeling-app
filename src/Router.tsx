@@ -9,7 +9,6 @@ import {
 } from 'react-router-dom'
 
 import fsZds from '@src/lib/fs-zds'
-import path from 'path'
 import { loadAndValidateSettings } from '@src/lib/settings/settingsUtils'
 import { SystemIOMachineEvents } from '@src/machines/systemIO/utils'
 import { OpenedProject } from '@src/components/OpenedProject'
@@ -79,7 +78,7 @@ export const Router = () => {
                   undefined
                 )
 
-                const requestedProjectName = path.resolve(
+                const requestedProjectName = fsZds.resolve(
                   settings.settings.app.projectDirectory.current,
                   defaultProjectName
                 )

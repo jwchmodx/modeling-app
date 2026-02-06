@@ -54,9 +54,9 @@ export interface IElectronAPI {
   canReadWriteDirectory: (
     path: string
   ) => Promise<{ value: boolean; error: unknown }>
-  path: typeof path
+  path: path
   mkdir: typeof fs.mkdir
-  join: typeof path.join
+  path: typeof path
   sep: typeof path.sep
   cp: typeof fs.cp
   // No such thing as fs.mv, but our function will use fs.cp as a fallback

@@ -1,4 +1,4 @@
-import fsZds, { moduleFsViaModuleImport, StorageName }  from '@src/lib/fs-zds'
+import fsZds, { moduleFsViaModuleImport, StorageName } from '@src/lib/fs-zds'
 
 import env from '@src/env'
 import type { Configuration } from '@rust/kcl-lib/bindings/Configuration'
@@ -8,6 +8,7 @@ import { err } from '@src/lib/trap'
 import type { DeepPartial } from '@src/lib/types'
 import type { ModuleType } from '@src/lib/wasm_lib_wrapper'
 
+// This will have already been initialized by index.ts in regular execution.
 if (env().NODE_ENV === 'test') {
   if (window.electron) {
     moduleFsViaModuleImport({

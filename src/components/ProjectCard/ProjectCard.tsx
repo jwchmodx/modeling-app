@@ -12,7 +12,6 @@ import { PATHS } from '@src/lib/paths'
 import type { Project } from '@src/lib/project'
 import { reportRejection } from '@src/lib/trap'
 import { toSync } from '@src/lib/utils'
-import path from 'path'
 import fsZds from '@src/lib/fs-zds'
 
 function ProjectCard({
@@ -60,7 +59,7 @@ function ProjectCard({
     }
 
     async function setupImageUrl() {
-      const projectImagePath = path.join(project.path, PROJECT_IMAGE_NAME)
+      const projectImagePath = fsZds.join(project.path, PROJECT_IMAGE_NAME)
       try {
         await fsZds.stat(projectImagePath)
         const imageData = await fsZds.readFile(projectImagePath)

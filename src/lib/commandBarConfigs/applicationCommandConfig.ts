@@ -1,5 +1,5 @@
 import env from '@src/env'
-import path from 'path'
+import fsZds from '@src/lib/fs-zds'
 import { relevantFileExtensions } from '@src/lang/wasmUtils'
 import type { Command, CommandArgumentOption } from '@src/lib/commandTypes'
 import {
@@ -301,7 +301,7 @@ export function createApplicationCommands({
           return (
             value.files &&
             value.files.length > 0 &&
-            path.basename(value.files[0].name)
+            fsZds.basename(value.files[0].name)
           )
         },
         required: (commandContext) =>

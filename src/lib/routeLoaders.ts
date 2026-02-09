@@ -1,6 +1,5 @@
 import type { LoaderFunction } from 'react-router-dom'
 import fsZds from '@src/lib/fs-zds'
-import path from 'path'
 import { redirect } from 'react-router-dom'
 import { waitFor } from 'xstate'
 
@@ -42,7 +41,7 @@ export const fileLoader =
     const { params } = routerData
 
     const heuristicProjectFilePath = params.id
-      ? params.id.split(path.sep).slice(0, -1).join(path.sep)
+      ? params.id.split(fsZds.sep).slice(0, -1).join(fsZds.sep)
       : undefined
 
     const wasmInstance = await kclManager.wasmInstancePromise

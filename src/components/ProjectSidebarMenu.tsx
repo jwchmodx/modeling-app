@@ -21,7 +21,7 @@ import type { IndexLoaderData } from '@src/lib/types'
 import { sendAddFileToProjectCommandForCurrentProject } from '@src/lib/commandBarConfigs/applicationCommandConfig'
 import { hotkeyDisplay } from '@src/lib/hotkeys'
 
-import path from 'path'
+import fsZds from '@src/lib/fs-zds'
 
 interface ProjectSidebarMenuProps extends React.PropsWithChildren {
   enableMenu?: boolean
@@ -254,7 +254,7 @@ function ProjectMenuPopover({
     projectName: project?.name || '',
     sep: '/',
     filename: file?.name
-      ? file.name.slice(file.name.lastIndexOf(path.sep) + 1)
+      ? file.name.slice(file.name.lastIndexOf(fsZds.sep) + 1)
       : APP_NAME,
   }
   const breadCrumbTooltip = `${breadCrumb.projectName}${breadCrumb.sep}${breadCrumb.filename}`

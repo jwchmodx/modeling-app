@@ -10,7 +10,6 @@ import { getAllSubDirectoriesAtProjectRoot } from '@src/machines/systemIO/snapsh
 import type { systemIOMachine } from '@src/machines/systemIO/systemIOMachine'
 import toast from 'react-hot-toast'
 import type { ActorRefFrom } from 'xstate'
-import path from 'path'
 import fsZds from '@src/lib/fs-zds'
 
 export enum SystemIOMachineActors {
@@ -286,14 +285,14 @@ export const collectProjectFiles = async (args: {
 
         const absolutePathToFileNameWithExtension = file.path
         const fileNameWithExtension =
-          path.relative(basePath, absolutePathToFileNameWithExtension) ?? ''
+          fsZds.relative(basePath, absolutePathToFileNameWithExtension) ?? ''
 
         const filePromise = fsZds
           .readFile(absolutePathToFileNameWithExtension)
           .then((file): FileMeta => {
             uploadSize += file.byteLength
             const decoder = new TextDecoder('utf-8')
-            const fileType = path.extname(absolutePathToFileNameWithExtension)
+            const fileType = fsZds.extname(absolutePathToFileNameWithExtension)
             if (fileType === FILE_EXT) {
               return {
                 type: 'kcl',

@@ -5,7 +5,6 @@ import { fsZdsConstants } from '@src/lib/fs-zds/constants'
 import { type IStat } from '@src/lib/fs-zds/interface'
 import { users } from '@kittycad/lib'
 import { createKCClient, kcCall } from '@src/lib/kcClient'
-import path from 'path'
 
 import type { Configuration } from '@rust/kcl-lib/bindings/Configuration'
 import type { ProjectConfiguration } from '@rust/kcl-lib/bindings/ProjectConfiguration'
@@ -75,7 +74,7 @@ export async function renameProjectDirectory(
   }
 
   // Make sure the new name does not exist.
-  const newPath = path.join(path.dirname(projectPath), newName)
+  const newPath = fsZds.join(fsZds.dirname(projectPath), newName)
   try {
     await fsZds.stat(newPath)
     // If we get here it means the stat succeeded and there's a file already
@@ -150,7 +149,7 @@ export async function createNewProjectDirectory(
   if (!mainDir) {
     return Promise.reject(new Error('mainDir is falsey'))
   }
-  const projectDir = path.join(mainDir, projectName)
+  const projectDir = fsZds.join(mainDir, projectName)
 
   try {
     await fsZds.stat(projectDir)
@@ -161,7 +160,7 @@ export async function createNewProjectDirectory(
   }
 
   const kclFileName = initialFileName || PROJECT_ENTRYPOINT
-  const projectFile = path.join(projectDir, kclFileName)
+  const projectFile = fsZds.join(projectDir, kclFileName)
   // When initialCode is present, we're loading existing code.  If it's not
   // present, we're creating a new project, and we want to incorporate the
   // user's settings.
@@ -236,7 +235,7 @@ export async function listProjects(
       continue
     }
 
-    const projectPath = path.join(projectDir, entry)
+    const projectPath = fsZds.join(projectDir, entry)
 
     // if it's not a directory ignore.
     // Gotcha: statIsDirectory will work even if you do not have read write permissions on the project path
@@ -283,7 +282,7 @@ const collectAllFilesRecursiveFrom = async (
     await fsZds.stat(targetPath)
   } catch (e) {
     if (e === 'ENOENT') {
-      return Promise.reject(new Error(`Directory ${path} does not exist`))
+      return Promise.reject(new Error(`Directory ${targetPath} does not exist`))
     }
   }
 
@@ -293,7 +292,7 @@ const collectAllFilesRecursiveFrom = async (
     return Promise.reject(new Error(`Path ${targetPath} is not a directory`))
   }
 
-  const name = path.basename(targetPath)
+  const name = fsZds.basename(targetPath)
 
   let entry: FileEntry = {
     name: name,
@@ -328,7 +327,7 @@ const collectAllFilesRecursiveFrom = async (
       continue
     }
 
-    const ePath = path.join(targetPath, e)
+    const ePath = fsZds.join(targetPath, e)
     const isEDir = await statIsDirectory(ePath)
 
     if (isEDir) {
@@ -368,7 +367,7 @@ export async function getDefaultKclFileForDir(
     return Promise.reject(new Error(`Path ${projectDir} is not a directory`))
   }
 
-  let defaultFilePath = path.join(projectDir, PROJECT_ENTRYPOINT)
+  let defaultFilePath = fsZds.join(projectDir, PROJECT_ENTRYPOINT)
   try {
     await fsZds.stat(defaultFilePath)
   } catch (e) {
@@ -377,7 +376,7 @@ export async function getDefaultKclFileForDir(
       if (file.children) {
         for (let entry of file.children) {
           if (entry.name.endsWith('.kcl')) {
-            return path.join(projectDir, entry.name)
+            return fsZds.join(projectDir, entry.name)
           } else if ((entry.children?.length ?? 0) > 0) {
             // Recursively find a kcl file in the directory.
             return getDefaultKclFileForDir(entry.path, entry)
@@ -543,7 +542,7 @@ export const getAppSettingsFilePath = async () => {
       await fsZds.mkdir(fullPath, { recursive: true })
     }
   }
-  return path.join(fullPath, SETTINGS_FILE_NAME)
+  return fsZds.join(fullPath, SETTINGS_FILE_NAME)
 }
 
 export const getEnvironmentConfigurationFolderPath = async () => {
@@ -557,7 +556,7 @@ export const getEnvironmentConfigurationFolderPath = async () => {
     return fsZds.resolve(testSettingsPath, '..')
   }
 
-  return path.join(
+  return fsZds.join(
     appConfig,
     getAppFolderName(),
     ENVIRONMENT_CONFIGURATION_FOLDER
@@ -577,14 +576,14 @@ export const getEnvironmentConfigurationPath = async (
     }
   }
   // /envs/<subdomain>.json e.g. /envs/dev.zoo.dev.json
-  return path.join(fullPath, environmentName + '.json')
+  return fsZds.join(fullPath, environmentName + '.json')
 }
 
 export const getEnvironmentFilePath = async () => {
   const isTestEnv = env().NODE_ENV === 'test'
   const appConfig = await fsZds.getPath('appData')
 
-  let fullPath = path.join(appConfig, getAppFolderName())
+  let fullPath = fsZds.join(appConfig, getAppFolderName())
 
   if (isTestEnv && window.electron) {
     const testSettingsPath = await window.electron.getAppTestProperty(
@@ -601,14 +600,14 @@ export const getEnvironmentFilePath = async () => {
       await fsZds.mkdir(fullPath, { recursive: true })
     }
   }
-  return path.join(fullPath, ENVIRONMENT_FILE_NAME)
+  return fsZds.join(fullPath, ENVIRONMENT_FILE_NAME)
 }
 
 const getTelemetryFilePath = async () => {
   const isTestEnv = env().NODE_ENV === 'test'
 
   const appConfig = await fsZds.getPath('appData')
-  let fullPath = path.join(appConfig, getAppFolderName())
+  let fullPath = fsZds.join(appConfig, getAppFolderName())
 
   if (isTestEnv && window.electron) {
     const testSettingsPath = await window.electron.getAppTestProperty(
@@ -625,14 +624,14 @@ const getTelemetryFilePath = async () => {
       await fsZds.mkdir(fullPath, { recursive: true })
     }
   }
-  return path.join(fullPath, TELEMETRY_FILE_NAME)
+  return fsZds.join(fullPath, TELEMETRY_FILE_NAME)
 }
 
 const getRawTelemetryFilePath = async () => {
   const isTestEnv = env().NODE_ENV === 'test'
 
   const appConfig = await fsZds.getPath('appData')
-  let fullPath = path.join(appConfig, getAppFolderName())
+  let fullPath = fsZds.join(appConfig, getAppFolderName())
 
   if (isTestEnv && window.electron) {
     const testSettingsPath = await window.electron.getAppTestProperty(
@@ -649,7 +648,7 @@ const getRawTelemetryFilePath = async () => {
       await fsZds.mkdir(fullPath, { recursive: true })
     }
   }
-  return path.join(fullPath, TELEMETRY_RAW_FILE_NAME)
+  return fsZds.join(fullPath, TELEMETRY_RAW_FILE_NAME)
 }
 
 const getProjectSettingsFilePath = async (projectPath: string) => {
@@ -660,7 +659,7 @@ const getProjectSettingsFilePath = async (projectPath: string) => {
       await fsZds.mkdir(projectPath, { recursive: true })
     }
   }
-  return path.join(projectPath, PROJECT_SETTINGS_FILE_NAME)
+  return fsZds.join(projectPath, PROJECT_SETTINGS_FILE_NAME)
 }
 
 export const getInitialDefaultDir = async () => {
@@ -674,7 +673,7 @@ export const getInitialDefaultDir = async () => {
     return testSettingsPath
   }
   const dir = await fsZds.getPath('documents')
-  return path.join(dir, PROJECT_FOLDER)
+  return fsZds.join(dir, PROJECT_FOLDER)
 }
 
 export const readProjectSettingsFile = async (
@@ -986,7 +985,7 @@ export const writeProjectThumbnailFile = async (
   dataUrl: string,
   projectDirectoryPath: string
 ) => {
-  const filePath = path.join(projectDirectoryPath, PROJECT_IMAGE_NAME)
+  const filePath = fsZds.join(projectDirectoryPath, PROJECT_IMAGE_NAME)
   const data = atob(dataUrl.substring('data:image/png;base64,'.length))
   const asArray = new Uint8Array(data.length)
   for (let i = 0, len = data.length; i < len; ++i) {
@@ -994,7 +993,7 @@ export const writeProjectThumbnailFile = async (
   }
 
   // Configure Git to ignore the generated thumbnail
-  const gitignorePath = path.join(projectDirectoryPath, '.gitignore')
+  const gitignorePath = fsZds.join(projectDirectoryPath, '.gitignore')
   try {
     await fsZds.stat(gitignorePath)
   } catch {
@@ -1009,7 +1008,7 @@ export const writeProjectThumbnailFile = async (
 
 export function getPathFilenameInVariableCase(targetPath: string) {
   // from https://nodejs.org/en/learn/manipulating-files/nodejs-file-paths#example
-  const basenameNoExt = path.basename(targetPath, path.extname(targetPath))
+  const basenameNoExt = fsZds.basename(targetPath, fsZds.extname(targetPath))
   return getInVariableCase(basenameNoExt)
 }
 

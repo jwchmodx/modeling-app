@@ -1,3 +1,4 @@
+import fsZds from '@src/lib/fs-zds'
 import fs from '@src/lib/fs-zds'
 import type { Configuration } from '@rust/kcl-lib/bindings/Configuration'
 import { ARCHIVE_DIR, IS_PLAYWRIGHT_KEY } from '@src/lib/constants'
@@ -5,7 +6,6 @@ import { ARCHIVE_DIR, IS_PLAYWRIGHT_KEY } from '@src/lib/constants'
 import { err } from '@src/lib/trap'
 import type { DeepPartial } from '@src/lib/types'
 import type { ModuleType } from '@src/lib/wasm_lib_wrapper'
-import path from 'path'
 
 const SETTINGS = '/settings'
 
@@ -71,26 +71,26 @@ export function parseProjectRoute(
     configuration.settings?.project?.directory &&
     id.startsWith(configuration.settings.project.directory)
   ) {
-    const relativeToRoot = path.relative(
+    const relativeToRoot = fsZds.relative(
       configuration.settings.project.directory,
       id
     )
-    projectName = relativeToRoot.split(path.sep)[0]
-    projectPath = path.join(
+    projectName = relativeToRoot.split(fsZds.sep)[0]
+    projectPath = fsZds.join(
       configuration.settings.project.directory,
       projectName
     )
     projectName = projectName === '' ? null : projectName
   } else {
     projectPath = id
-    if (path.extname(id) === '.kcl') {
-      projectPath = path.dirname(id)
+    if (fsZds.extname(id) === '.kcl') {
+      projectPath = fsZds.dirname(id)
     }
-    projectName = path.basename(projectPath)
+    projectName = fsZds.basename(projectPath)
   }
 
   if (projectPath !== id) {
-    currentFileName = path.basename(id)
+    currentFileName = fsZds.basename(id)
     currentFilePath = id
   }
 
@@ -128,7 +128,7 @@ export function joinRouterPaths(...parts: string[]): string {
  * or \dog\cat on POSIX
  */
 export function joinOSPaths(...parts: string[]): string {
-  const sep = path.sep
+  const sep = fsZds.sep
   const regexSep = sep === '/' ? '/' : '\\'
   return (
     (sep === '\\' ? '' : sep) + // Windows absolute paths should not be prepended with a separator, they start with the drive name
@@ -151,7 +151,7 @@ export function safeEncodeForRouterPaths(dynamicValue: string): string {
  * Works on all OS!
  */
 export function getStringAfterLastSeparator(targetPath: string): string {
-  return targetPath.split(path.sep).pop() || ''
+  return targetPath.split(fsZds.sep).pop() || ''
 }
 
 /**
@@ -205,22 +205,22 @@ export function parentPathRelativeToApplicationDirectory(
  * e.g. document.location.pathname
  */
 export function webSafePathSplit(targetPath: string): string[] {
-  return targetPath.split(path.sep)
+  return targetPath.split(fsZds.sep)
 }
 
 export function webSafeJoin(paths: string[]): string {
-  return paths.join(path.sep)
+  return paths.join(fsZds.sep)
 }
 
 /**
  * Splits any paths safely based on the runtime
  */
 export function desktopSafePathSplit(targetPath: string): string[] {
-  return targetPath.split(path.sep)
+  return targetPath.split(fsZds.sep)
 }
 
 export function desktopSafePathJoin(paths: string[]): string {
-  return paths.join(path.sep)
+  return paths.join(fsZds.sep)
 }
 
 /**
@@ -281,7 +281,7 @@ export const isExtensionARelevantExtension = (
 export function getFilePathRelativeToProject(
   absoluteFilePath: string,
   projectName: string,
-  sep = path.sep
+  sep = fsZds.sep
 ) {
   // Gotcha: below we're gonna look for the index of the project name,
   // but what if the project name happens to be in the path earlier than the real one?
@@ -310,5 +310,5 @@ export async function toArchivePath(absolutePath: string) {
   // On Windows, drive names have ':' (eg C:\) but ':' is not allowed in file paths.
   // Make that make sense, right? So our archive paths need to replace that character.
   const absolutePathWithSafeDriveName = absolutePath.replace(':', '_DRIVE')
-  return path.join(basePath, absolutePathWithSafeDriveName)
+  return fsZds.join(basePath, absolutePathWithSafeDriveName)
 }

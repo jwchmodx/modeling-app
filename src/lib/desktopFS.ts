@@ -1,5 +1,4 @@
 import fsZds from '@src/lib/fs-zds'
-import path from 'path'
 import { relevantFileExtensions } from '@src/lang/wasmUtils'
 import { FILE_EXT, INDEX_IDENTIFIER, MAX_PADDING } from '@src/lib/constants'
 import type { FileEntry } from '@src/lib/project'
@@ -158,14 +157,14 @@ export async function getNextFileName({
 
   // Remove any existing index from the name before adding a new one
   let createdName = entryName.replace(extension, '') + extension
-  let createdPath = path.join(baseDir, createdName)
+  let createdPath = fsZds.join(baseDir, createdName)
   let i = 1
   try {
     while (await fsZds.stat(createdPath)) {
       const matchOnIndexAndExtension = new RegExp(`(-\\d+)?(${extension})?$`)
       createdName =
         entryName.replace(matchOnIndexAndExtension, '') + `-${i}` + extension
-      createdPath = path.join(baseDir, createdName)
+      createdPath = fsZds.join(baseDir, createdName)
       i++
     }
   } catch (e) {
@@ -193,7 +192,7 @@ export async function getNextDirName({
   baseDir: string
 }) {
   let createdName = entryName
-  let createdPath = path.join(baseDir, createdName)
+  let createdPath = fsZds.join(baseDir, createdName)
   let i = 1
 
   // This code is fucking cursed -- lee
@@ -201,7 +200,7 @@ export async function getNextDirName({
     while (true) {
       await fsZds.stat(createdPath)
       createdName = entryName.replace(/-\d+$/, '') + `-${i}`
-      createdPath = path.join(baseDir, createdName)
+      createdPath = fsZds.join(baseDir, createdName)
       i++
     }
   } catch (e) {

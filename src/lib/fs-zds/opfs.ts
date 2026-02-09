@@ -407,6 +407,10 @@ const cp = async (
 const impl: IZooDesignStudioFS = {
   resolve: path.resolve.bind(path),
   join: path.join.bind(path),
+  relative: path.relative.bind(path),
+  extname: path.extname.bind(path),
+  sep: path.sep,
+  basename: path.basename.bind(path),
   dirname: path.dirname.bind(path),
   getPath,
   access,

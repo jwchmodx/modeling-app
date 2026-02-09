@@ -1,7 +1,7 @@
 import type { Abortable } from 'events'
 import type { ObjectEncodingOptions, OpenMode } from 'fs'
 import type { IZooDesignStudioFS } from '@src/lib/fs-zds/interface'
-import path from 'path'
+import fsZds from '@src/lib/fs-zds'
 
 import electronfs from '@src/lib/fs-zds/electronfs'
 import opfs from '@src/lib/fs-zds/opfs'
@@ -26,14 +26,22 @@ export class FileSystemManager {
   }
 
   get path() {
-    return path
+    return {
+      resolve: this._fs.resolve,
+      join: this._fs.join,
+      relative: this._fs.relative,
+      extname: this._fs.extname,
+      sep: this._fs.sep,
+      basename: this._fs.basename,
+      dirname: this._fs.dirname,
+    }
   }
 
   join(dir: string, targetPath: string): string {
     if (targetPath.startsWith(dir)) {
       targetPath = targetPath.slice(dir.length)
     }
-    return path.join(dir, targetPath)
+    return fsZds.join(dir, targetPath)
   }
 
   /**

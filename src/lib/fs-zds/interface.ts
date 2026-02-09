@@ -22,6 +22,10 @@ export interface IStat {
 export interface IZooDesignStudioFS {
   resolve: (...strs: string[]) => string
   join: (...strs: string[]) => string
+  relative: (...strs: string[]) => string
+  extname: (str: string) => string
+  sep: string
+  basename: (...strs: string[]) => string
   dirname: (str: string) => string
   getPath: (type: 'appData' | 'documents' | 'userData') => Promise<string>
   access: (path: string, bitflags: number) => Promise<void>

@@ -1,4 +1,3 @@
-import fsZds from '@src/lib/fs-zds'
 import path from 'path'
 import fs from 'fs'
 import os from 'os'
@@ -71,8 +70,8 @@ const getEnvironmentFilePathForCsp = async () => {
   const testSettingsPath = getTestSettingsPathForCsp()
   const appConfig = app.getPath('appData')
   const fullPath = testSettingsPath
-    ? fsZds.resolve(testSettingsPath, '..')
-    : fsZds.join(appConfig, getEnvironmentFolderName())
+    ? path.resolve(testSettingsPath, '..')
+    : path.join(appConfig, getEnvironmentFolderName())
   try {
     await fs.promises.stat(fullPath)
   } catch (error: any) {
@@ -80,7 +79,7 @@ const getEnvironmentFilePathForCsp = async () => {
       await fs.promises.mkdir(fullPath, { recursive: true })
     }
   }
-  return fsZds.join(fullPath, ENVIRONMENT_FILE_NAME)
+  return path.join(fullPath, ENVIRONMENT_FILE_NAME)
 }
 
 const readEnvironmentDomainForCsp = async () => {

@@ -10,6 +10,10 @@ export type NoopFSOptions = {}
 const impl: IZooDesignStudioFS = {
   resolve: noopSync,
   join: noopSync,
+  relative: noopSync,
+  extname: noopSync,
+  sep: '',
+  basename: noopSync,
   dirname: noopSync,
   access: noopAsync,
   getPath: noopAsync,

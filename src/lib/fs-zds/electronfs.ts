@@ -20,7 +20,7 @@ const impl: IZooDesignStudioFS =
         join: window.electron.path.join.bind(window.electron.path),
         relative: window.electron.path.relative.bind(window.electron.path),
         extname: window.electron.path.extname.bind(window.electron.path),
-        sep: window.electron.sep,
+        sep: window.electron.path.sep,
         basename: window.electron.path.basename.bind(window.electron.path),
         dirname: window.electron.path.dirname.bind(window.electron.path),
         getPath: window.electron.getPath,

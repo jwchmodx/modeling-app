@@ -59,13 +59,12 @@ const { mockElectron } = vi.hoisted(() => {
   vi.stubGlobal('window', {
     electron: mockElectron,
     localStorage: {
-      getItem: (key: string) => undefined
+      getItem: (key: string) => undefined,
     },
   })
-  
+
   return { mockElectron }
 })
-
 
 beforeAll(async () => {
   await moduleFsViaModuleImport({
@@ -113,7 +112,7 @@ describe('desktop utilities', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    
+
     // Setup default mock implementations
     mockElectron.path.join.mockImplementation((...parts: string[]) =>
       webSafeJoin(parts)

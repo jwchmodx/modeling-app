@@ -15,28 +15,27 @@ const getPath: IZooDesignStudioFS['getPath'] = async (type) => {
   return path.sep + type
 }
 
-const impl: IZooDesignStudioFS =
-     {
-        resolve: path.resolve.bind(path),
-        join: path.join.bind(path),
-        relative: path.relative.bind(path),
-        extname: path.extname.bind(path),
-        sep: path.sep,
-        basename: path.basename.bind(path),
-        dirname: path.dirname.bind(path),
-        getPath,
-        access: fs.access,
-        cp: fs.cp,
-        readFile: fs.readFile,
-        rename: fs.rename,
-        writeFile: fs.writeFile,
-        readdir: fs.readdir,
-        stat: fs.stat,
-        mkdir: fs.mkdir,
-        rm: fs.rm,
-        detach,
-        attach,
-      }
+const impl: IZooDesignStudioFS = {
+  resolve: path.resolve.bind(path),
+  join: path.join.bind(path),
+  relative: path.relative.bind(path),
+  extname: path.extname.bind(path),
+  sep: path.sep,
+  basename: path.basename.bind(path),
+  dirname: path.dirname.bind(path),
+  getPath,
+  access: fs.access,
+  cp: fs.cp,
+  readFile: fs.readFile,
+  rename: fs.rename,
+  writeFile: fs.writeFile,
+  readdir: fs.readdir,
+  stat: fs.stat,
+  mkdir: fs.mkdir,
+  rm: fs.rm,
+  detach,
+  attach,
+}
 
 export default {
   impl,

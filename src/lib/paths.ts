@@ -1,6 +1,5 @@
 import fsZds from '@src/lib/fs-zds'
 
-import env from '@src/env'
 import type { Configuration } from '@rust/kcl-lib/bindings/Configuration'
 import { ARCHIVE_DIR, IS_PLAYWRIGHT_KEY } from '@src/lib/constants'
 

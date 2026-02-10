@@ -36,7 +36,7 @@ describe('systemIOMachine - XState', () => {
           input: { wasmInstancePromise: Promise.resolve(instanceInThisFile) },
         }).start()
         const context = actor.getSnapshot().context
-        expect(context.folders).toStrictEqual([])
+        expect(context.folders).toStrictEqual(undefined)
         expect(context.defaultProjectFolderName).toStrictEqual(
           DEFAULT_PROJECT_NAME
         )

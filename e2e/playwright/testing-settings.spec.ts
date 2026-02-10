@@ -264,8 +264,7 @@ test.describe(
     test(
       'project settings reload on external change',
       { tag: ['@macos', '@windows'] },
-      async ({
-        page, toolbar, folderSetupFn, }) => {
+      async ({ page, toolbar, folderSetupFn }) => {
         const { dir: projectDirName } = await folderSetupFn(async () => {})
 
         await page.setBodyDimensions({ width: 1200, height: 500 })
@@ -316,8 +315,7 @@ test.describe(
     test(
       `Closing settings modal should go back to the original file being viewed`,
       { tag: ['@macos', '@windows'] },
-      async ({
-        page, folderSetupFn, }, testInfo) => {
+      async ({ page, folderSetupFn }, testInfo) => {
         await folderSetupFn(async (dir) => {
           const bracketDir = join(dir, 'project-000')
           await fsp.mkdir(bracketDir, { recursive: true })
@@ -669,8 +667,7 @@ test.describe(
     test(
       `Change inline units setting`,
       { tag: ['@macos', '@windows'] },
-      async ({ page, homePage,
-        editor, folderSetupFn, }) => {
+      async ({ page, homePage, editor, folderSetupFn }) => {
         const initialInlineUnits = 'yd'
         const editedInlineUnits = { short: 'mm', long: 'Millimeters' }
         const inlineSettingsString = (s: string) =>

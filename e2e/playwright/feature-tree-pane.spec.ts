@@ -275,14 +275,15 @@ test.describe('Feature Tree pane', { tag: '@desktop' }, () => {
     toolbar,
     cmdBar,
     page,
+    fs,
+    folderSetupFn,
   }) => {
-    await context.folderSetupFn(async (dir) => {
+    await folderSetupFn(async (dir) => {
       const sampleDir = join(dir, 'test-sample')
-      await fsp.mkdir(sampleDir, { recursive: true })
-      await fsp.writeFile(
+      await fs.mkdir(sampleDir, { recursive: true })
+      await fs.writeFile(
         join(sampleDir, 'main.kcl'),
-        FEATURE_TREE_VISIBILITY_CODE,
-        'utf-8'
+        new TextEncoder().encode(FEATURE_TREE_VISIBILITY_CODE)
       )
     })
 

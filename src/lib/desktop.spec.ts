@@ -2,6 +2,7 @@ import { beforeEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { Configuration } from '@rust/kcl-lib/bindings/Configuration'
 import { moduleFsViaModuleImport, StorageName } from '@src/lib/fs-zds'
+import { fsZdsConstants } from '@src/lib/fs-zds/constants'
 import type { EnvironmentConfiguration } from '@src/lib/constants'
 import {
   getEnvironmentConfigurationPath,
@@ -131,11 +132,6 @@ describe('desktop utilities', () => {
       return mockFileSystem[path] || []
     })
 
-    // Mock statIsDirectory to return true if the path exists in mockFileSystem
-    mockElectron.statIsDirectory.mockImplementation(async (path: string) => {
-      return path in mockFileSystem
-    })
-
     mockElectron.canReadWriteDirectory.mockImplementation(
       async (path: string) => {
         return { value: path in mockFileSystem, error: undefined }
@@ -143,12 +139,24 @@ describe('desktop utilities', () => {
     )
 
     // Mock stat to always resolve with dummy metadata
-    mockElectron.stat.mockResolvedValue({
-      mtimeMs: 123,
-      atimeMs: 456,
-      ctimeMs: 789,
-      size: 100,
-      mode: 0o666,
+    mockElectron.stat.mockImplementation(async (path: string) => {
+      if (path in mockFileSystem) {
+        return {
+          mtimeMs: 123,
+          atimeMs: 456,
+          ctimeMs: 789,
+          size: 100,
+          mode: fsZdsConstants.S_IFDIR,
+        }
+      } else {
+        return {
+          mtimeMs: 123,
+          atimeMs: 456,
+          ctimeMs: 789,
+          size: 100,
+          mode: 0o666,
+        }
+      }
     })
 
     mockElectron.exists.mockResolvedValue(true)

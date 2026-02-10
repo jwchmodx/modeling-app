@@ -505,7 +505,7 @@ export async function writeProjectSettingsFile(
 const getAppFolderName = () => {
   const platform =
     window.electron?.platform ??
-    (electron?.os.isLinux
+    (window.electron?.os.isLinux
       ? 'linux'
       : window.electron?.os.isMac
         ? 'darwin'

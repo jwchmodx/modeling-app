@@ -25,6 +25,64 @@ import { SystemIOMachineEvents } from '@src/machines/systemIO/utils'
 import type RustContext from '@src/lib/rustContext'
 import type { SettingsActorType } from '@src/machines/settingsMachine'
 
+/**
+ * The base loader is used to reroute `/` root path requests,
+ * to the home route on desktop, and to a constrained single project view on web.
+ *
+ * Once we get cloud storage or another solution we'll introduce the home, multi-project view on web.
+ */
+export const baseLoader =
+  ({
+    kclManager,
+    systemIOActor,
+  }: {
+    kclManager: KclManager
+    systemIOActor: SystemIOActor
+  }): LoaderFunction =>
+  async ({ request }) => {
+    const url = new URL(request.url)
+
+    // Desktop, redirect and return early
+    if (window.electron) {
+      return redirect(PATHS.HOME + (url.search || ''))
+    }
+
+    // Web, make a default project and redirect to it.
+    const wasmInstance = await kclManager.wasmInstancePromise
+    const defaultProjectName = 'demo-project'
+
+    const settings = await loadAndValidateSettings(wasmInstance, undefined)
+
+    const requestedProjectName = fsZds.resolve(
+      settings.settings.app.projectDirectory.current,
+      defaultProjectName
+    )
+
+    // We have to create and/or navigate to a project on web.
+    try {
+      await fsZds.stat(requestedProjectName)
+      systemIOActor.send({
+        type: SystemIOMachineEvents.navigateToProject,
+        data: { requestedProjectName },
+      })
+    } catch {
+      systemIOActor.send({
+        type: SystemIOMachineEvents.bulkCreateKCLFilesAndNavigateToProject,
+        data: {
+          requestedProjectName,
+          files: [
+            {
+              requestedFileName: 'main.kcl',
+              requestedProjectName: defaultProjectName,
+              requestedCode:
+                '// This is the code editor. Code will appear here as you sketch!',
+            },
+          ],
+        },
+      })
+    }
+  }
+
 export const fileLoader =
   ({
     kclManager,

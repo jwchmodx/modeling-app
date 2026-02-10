@@ -5,12 +5,7 @@ import {
   RouterProvider,
   createBrowserRouter,
   createHashRouter,
-  redirect,
 } from 'react-router-dom'
-
-import fsZds from '@src/lib/fs-zds'
-import { loadAndValidateSettings } from '@src/lib/settings/settingsUtils'
-import { SystemIOMachineEvents } from '@src/machines/systemIO/utils'
 import { OpenedProject } from '@src/components/OpenedProject'
 import RootLayout from '@src/Root'
 import { CommandBar } from '@src/components/CommandBar/CommandBar'
@@ -25,7 +20,7 @@ import useHotkeyWrapper from '@src/lib/hotkeyWrapper'
 import { isDesktop } from '@src/lib/isDesktop'
 import makeUrlPathRelative from '@src/lib/makeUrlPathRelative'
 import { PATHS } from '@src/lib/paths'
-import { fileLoader, homeLoader } from '@src/lib/routeLoaders'
+import { baseLoader, fileLoader, homeLoader } from '@src/lib/routeLoaders'
 import { useSingletons } from '@src/lib/boot'
 import { reportRejection } from '@src/lib/trap'
 import Home from '@src/routes/Home'
@@ -64,49 +59,7 @@ export const Router = () => {
             {
               path: PATHS.INDEX,
               errorElement: <ErrorPage />,
-              loader: async ({ request, params }) => {
-                const url = new URL(request.url)
-                if (window.electron) {
-                  return redirect(PATHS.HOME + (url.search || ''))
-                }
-
-                const wasmInstance = await kclManager.wasmInstancePromise
-                const defaultProjectName = 'demo-project'
-
-                const settings = await loadAndValidateSettings(
-                  wasmInstance,
-                  undefined
-                )
-
-                const requestedProjectName = fsZds.resolve(
-                  settings.settings.app.projectDirectory.current,
-                  defaultProjectName
-                )
-
-                // We have to create and/or navigate to a project on web.
-                try {
-                  await fsZds.stat(requestedProjectName)
-                  systemIOActor.send({
-                    type: SystemIOMachineEvents.navigateToProject,
-                    data: { requestedProjectName },
-                  })
-                } catch {
-                  systemIOActor.send({
-                    type: SystemIOMachineEvents.bulkCreateKCLFilesAndNavigateToProject,
-                    data: {
-                      requestedProjectName,
-                      files: [
-                        {
-                          requestedFileName: 'main.kcl',
-                          requestedProjectName: defaultProjectName,
-                          requestedCode:
-                            '// This is the code editor. Code will appear here as you sketch!',
-                        },
-                      ],
-                    },
-                  })
-                }
-              },
+              loader: baseLoader({ kclManager, systemIOActor }),
             },
             {
               loader: fileLoader({

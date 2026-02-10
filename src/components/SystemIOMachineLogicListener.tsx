@@ -33,7 +33,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLocation } from 'react-router-dom'
 import fsZds from '@src/lib/fs-zds'
 
-export function SystemIOMachineLogicListenerDesktop() {
+export function SystemIOMachineLogicListener() {
   const {
     billingActor,
     engineCommandManager,

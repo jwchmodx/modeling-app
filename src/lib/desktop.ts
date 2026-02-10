@@ -502,18 +502,18 @@ export async function writeProjectSettingsFile(
   )
 }
 
-const getAppFolderName = (electron?: IElectronAPI) => {
+const getAppFolderName = () => {
   const platform =
-    electron?.platform ??
+    window.electron?.platform ??
     (electron?.os.isLinux
       ? 'linux'
-      : electron?.os.isMac
+      : window.electron?.os.isMac
         ? 'darwin'
-        : electron?.os.isWindows
+        : window.electron?.os.isWindows
           ? 'win32'
           : 'unknown')
   return getAppFolderNameFromMetadata({
-    packageName: electron?.packageJson.name ?? 'zoo-modeling-app',
+    packageName: window.electron?.packageJson.name ?? 'zoo-modeling-app',
     platform,
     isStaging: IS_STAGING,
     isStagingOrDebug: IS_STAGING_OR_DEBUG,
@@ -531,7 +531,9 @@ export const getAppSettingsFilePath = async () => {
       'TEST_SETTINGS_FILE_KEY'
     )
 
-    fullPath = fsZds.resolve(testSettingsPath, '..')
+    if (testSettingsPath) {
+      fullPath = fsZds.resolve(testSettingsPath, '..')
+    }
   }
 
   try {
@@ -550,10 +552,12 @@ export const getEnvironmentConfigurationFolderPath = async () => {
   const appConfig = await fsZds.getPath('appData')
 
   if (isTestEnv && window.electron) {
-    const testSettingsPath = await window.electron?.getAppTestProperty(
+    const testSettingsPath = await window.electron.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
-    return fsZds.resolve(testSettingsPath, '..')
+    if (testSettingsPath) {
+      return fsZds.resolve(testSettingsPath, '..')
+    }
   }
 
   return fsZds.join(
@@ -589,7 +593,9 @@ export const getEnvironmentFilePath = async () => {
     const testSettingsPath = await window.electron.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
-    fullPath = fsZds.resolve(testSettingsPath, '..')
+    if (testSettingsPath) {
+      fullPath = fsZds.resolve(testSettingsPath, '..')
+    }
   }
 
   try {
@@ -613,7 +619,9 @@ const getTelemetryFilePath = async () => {
     const testSettingsPath = await window.electron.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
-    fullPath = fsZds.resolve(testSettingsPath, '..')
+    if (testSettingsPath) {
+      fullPath = fsZds.resolve(testSettingsPath, '..')
+    }
   }
 
   try {
@@ -637,7 +645,9 @@ const getRawTelemetryFilePath = async () => {
     const testSettingsPath = await window.electron.getAppTestProperty(
       'TEST_SETTINGS_FILE_KEY'
     )
-    fullPath = fsZds.resolve(testSettingsPath, '..')
+    if (testSettingsPath) {
+      fullPath = fsZds.resolve(testSettingsPath, '..')
+    }
   }
 
   try {
@@ -670,7 +680,9 @@ export const getInitialDefaultDir = async () => {
       'TEST_SETTINGS_FILE_KEY'
     )
 
-    return testSettingsPath
+    if (testSettingsPath) {
+      return testSettingsPath
+    }
   }
   const dir = await fsZds.getPath('documents')
   return fsZds.join(dir, PROJECT_FOLDER)

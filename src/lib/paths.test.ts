@@ -1,5 +1,13 @@
-import { expect, describe, it } from 'vitest'
+import { moduleFsViaModuleImport, StorageName } from '@src/lib/fs-zds'
+import { beforeAll, expect, describe, it } from 'vitest'
 import { getFilePathRelativeToProject, parseProjectRoute } from '@src/lib/paths'
+
+beforeAll(async () => {
+  await moduleFsViaModuleImport({
+    type: StorageName.NodeFS,
+    options: {},
+  })
+})
 
 describe('testing parseProjectRoute', () => {
   it('should parse a project as a subpath of project dir', async () => {

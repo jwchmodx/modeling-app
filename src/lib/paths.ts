@@ -1,4 +1,4 @@
-import fsZds, { moduleFsViaModuleImport, StorageName } from '@src/lib/fs-zds'
+import fsZds from '@src/lib/fs-zds'
 
 import env from '@src/env'
 import type { Configuration } from '@rust/kcl-lib/bindings/Configuration'
@@ -7,21 +7,6 @@ import { ARCHIVE_DIR, IS_PLAYWRIGHT_KEY } from '@src/lib/constants'
 import { err } from '@src/lib/trap'
 import type { DeepPartial } from '@src/lib/types'
 import type { ModuleType } from '@src/lib/wasm_lib_wrapper'
-
-// This will have already been initialized by index.ts in regular execution.
-if (env().NODE_ENV === 'test') {
-  if (window.electron) {
-    moduleFsViaModuleImport({
-      type: StorageName.ElectronFS,
-      options: {},
-    })
-  } else {
-    moduleFsViaModuleImport({
-      type: StorageName.OPFS,
-      options: {},
-    })
-  }
-}
 
 const SETTINGS = '/settings'
 

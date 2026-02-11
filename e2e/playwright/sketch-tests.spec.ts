@@ -328,10 +328,10 @@ profile001 = startProfile(sketch001, at = [0.0, 0.0])`
       homePage,
     }) => {
       await folderSetupFn(async (dir) => {
-        const projectDir = path.join(dir, 'demo-project')
+        const projectDir = await fs.join(dir, 'demo-project')
         await fs.mkdir(projectDir, { recursive: true })
         await fs.writeFile(
-          path.join(projectDir, 'main.kcl'),
+          await fs.join(projectDir, 'main.kcl'),
           new TextEncoder().encode(
             `@settings(defaultLengthUnit=in)
 sketch001 = startSketchOn(XZ)

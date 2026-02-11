@@ -1,10 +1,9 @@
 import { webSafeJoin, webSafePathSplit } from '@src/lib/paths'
 import type { ModuleType } from '@src/lib/wasm_lib_wrapper'
 import { getModule, init, reloadModule } from '@src/lib/wasm_lib_wrapper'
-import fsZds, { moduleFsViaModuleImport, StorageName } from '@src/lib/fs-zds'
 
 export const wasmUrl = () => {
-  const wasmFile = fsZds.sep + 'kcl_wasm_lib_bg.wasm'
+  const wasmFile = '/kcl_wasm_lib_bg.wasm'
   // Check for test environment override
   if (typeof process !== 'undefined' && process.env?.VITE_WASM_BASE_URL) {
     return process.env.VITE_WASM_BASE_URL + wasmFile
@@ -24,19 +23,6 @@ export const wasmUrl = () => {
 }
 // Initialise the wasm module.
 export const initialiseWasm = async (): Promise<ModuleType> => {
-  // It's possible the module has not been loaded yet.
-  if (window.electron) {
-    await moduleFsViaModuleImport({
-      type: StorageName.ElectronFS,
-      options: {},
-    })
-  } else {
-    await moduleFsViaModuleImport({
-      type: StorageName.OPFS,
-      options: {},
-    })
-  }
-
   try {
     await reloadModule()
     const fullUrl = wasmUrl()

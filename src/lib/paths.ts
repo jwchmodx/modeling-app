@@ -203,13 +203,15 @@ export function parentPathRelativeToApplicationDirectory(
 /**
  * Use this for only web related paths not paths in OS or on disk
  * e.g. document.location.pathname
+ * WARNING (lee): THIS IS TRUELY FOR ALL WEB USES, EVEN IN ELECTRON RENDERER!
+ * I got bit hard by this.
  */
 export function webSafePathSplit(targetPath: string): string[] {
-  return targetPath.split(fsZds.sep)
+  return targetPath.split('/')
 }
 
 export function webSafeJoin(paths: string[]): string {
-  return paths.join(fsZds.sep)
+  return paths.join('/')
 }
 
 /**

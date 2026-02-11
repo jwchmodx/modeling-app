@@ -207,10 +207,12 @@ export function parentPathRelativeToApplicationDirectory(
  * I got bit hard by this.
  */
 export function webSafePathSplit(targetPath: string): string[] {
+  // eslint-disable-next-line no-restricted-syntax
   return targetPath.split('/')
 }
 
 export function webSafeJoin(paths: string[]): string {
+  // eslint-disable-next-line no-restricted-syntax
   return paths.join('/')
 }
 

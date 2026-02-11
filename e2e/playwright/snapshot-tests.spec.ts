@@ -1,5 +1,4 @@
-import path from 'path'
-import { type IZooDesignStudioFS } from '@src/lib/fs-zds/interface'
+import { type PromisifiedZooDesignStudioFS } from '@src/lib/fs-zds/interface'
 import type { CmdBarFixture } from '@e2e/playwright/fixtures/cmdBarFixture'
 import type { SceneFixture } from '@e2e/playwright/fixtures/sceneFixture'
 import { TEST_SETTINGS } from '@e2e/playwright/storageStates'
@@ -14,7 +13,7 @@ import { KCL_DEFAULT_LENGTH, SETTINGS_FILE_NAME } from '@src/lib/constants'
 
 const TEST_OVERLAY_TIMEOUT_MS = 1_500 // slightly longer than OVERLAY_TIMEOUT_MS in @src/components/ModelingMachineProvider
 
-test.beforeEach(async ({ page, context }) => {
+test.beforeEach(async ({ page, fs, folderSetupFn }) => {
   // Make the user avatar image always 404
   // so we see the fallback menu icon for all snapshot tests
   await page.route('https://lh3.googleusercontent.com/**', async (route) => {
@@ -24,38 +23,6 @@ test.beforeEach(async ({ page, context }) => {
       body: 'Not Found!',
     })
   })
-})
-
-// Help engine-manager: tear shit down.
-test.afterEach(async ({ page }) => {
-  await page.evaluate(() => {
-    window.engineCommandManager.tearDown()
-  })
-})
-
-test.setTimeout(60_000)
-
-const extrudeDefaultPlane = async (
-  context: any,
-  page: any,
-  cmdBar: CmdBarFixture,
-  scene: SceneFixture,
-  plane: string,
-  fs: IZooDesignStudioFS,
-  folderSetupFn: (
-    fn: (dir: string) => Promise<void>
-  ) => Promise<{ dir: string }>
-) => {
-  const code = `part001 = startSketchOn(${plane})
-  |> startProfile(at = [7.00, 4.40])
-  |> line(end = [6.60, -0.20])
-  |> line(end = [2.80, 5.00])
-  |> line(end = [-5.60, 4.40])
-  |> line(end = [-5.40, -3.80])
-  |> close()
-  |> extrude(length = 10.00)
-`
-
   const tomlStr = settingsToToml({
     settings: {
       modeling: {
@@ -79,18 +46,53 @@ const extrudeDefaultPlane = async (
   })
 
   await folderSetupFn(async (dir: string) => {
-    const projectDir = path.join(dir, 'demo-project')
+    const projectDir = await fs.join(dir, 'demo-project')
     await fs.mkdir(projectDir, { recursive: true })
-    await fs.writeFile(
-      path.join(projectDir, 'main.kcl'),
-      new TextEncoder().encode(code)
-    )
-    const tempSettingsFilePath = fs.resolve(
+    const tempSettingsFilePath = await fs.resolve(
       projectDir,
       '..',
       SETTINGS_FILE_NAME
     )
     await fs.writeFile(tempSettingsFilePath, new TextEncoder().encode(tomlStr))
+  })
+})
+
+// Help engine-manager: tear shit down.
+test.afterEach(async ({ page }) => {
+  await page.evaluate(() => {
+    window.engineCommandManager.tearDown()
+  })
+})
+
+test.setTimeout(60_000)
+
+const extrudeDefaultPlane = async (
+  page: any,
+  cmdBar: CmdBarFixture,
+  scene: SceneFixture,
+  plane: string,
+  fs: PromisifiedZooDesignStudioFS,
+  folderSetupFn: (
+    fn: (dir: string) => Promise<void>
+  ) => Promise<{ dir: string }>
+) => {
+  const code = `part001 = startSketchOn(${plane})
+  |> startProfile(at = [7.00, 4.40])
+  |> line(end = [6.60, -0.20])
+  |> line(end = [2.80, 5.00])
+  |> line(end = [-5.60, 4.40])
+  |> line(end = [-5.40, -3.80])
+  |> close()
+  |> extrude(length = 10.00)
+`
+
+  await folderSetupFn(async (dir: string) => {
+    const projectDir = await fs.join(dir, 'demo-project')
+    await fs.mkdir(projectDir, { recursive: true })
+    await fs.writeFile(
+      await fs.join(projectDir, 'main.kcl'),
+      new TextEncoder().encode(code)
+    )
   })
 
   const u = await getUtils(page)
@@ -109,76 +111,28 @@ test.describe(
   'extrude on default planes should be stable',
   { tag: '@snapshot' },
   () => {
-    test('XY', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(
-        context,
-        page,
-        cmdBar,
-        scene,
-        'XY',
-        fs,
-        folderSetupFn
-      )
+    test('XY', async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
+      await extrudeDefaultPlane(page, cmdBar, scene, 'XY', fs, folderSetupFn)
     })
 
-    test('XZ', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(
-        context,
-        page,
-        cmdBar,
-        scene,
-        'XZ',
-        fs,
-        folderSetupFn
-      )
+    test('XZ', async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
+      await extrudeDefaultPlane(page, cmdBar, scene, 'XZ', fs, folderSetupFn)
     })
 
-    test('YZ', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(
-        context,
-        page,
-        cmdBar,
-        scene,
-        'YZ',
-        fs,
-        folderSetupFn
-      )
+    test('YZ', async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
+      await extrudeDefaultPlane(page, cmdBar, scene, 'YZ', fs, folderSetupFn)
     })
 
-    test('-XY', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(
-        context,
-        page,
-        cmdBar,
-        scene,
-        '-XY',
-        fs,
-        folderSetupFn
-      )
+    test('-XY', async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
+      await extrudeDefaultPlane(page, cmdBar, scene, '-XY', fs, folderSetupFn)
     })
 
-    test('-XZ', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(
-        context,
-        page,
-        cmdBar,
-        scene,
-        '-XZ',
-        fs,
-        folderSetupFn
-      )
+    test('-XZ', async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
+      await extrudeDefaultPlane(page, cmdBar, scene, '-XZ', fs, folderSetupFn)
     })
 
-    test('-YZ', async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
-      await extrudeDefaultPlane(
-        context,
-        page,
-        cmdBar,
-        scene,
-        '-YZ',
-        fs,
-        folderSetupFn
-      )
+    test('-YZ', async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
+      await extrudeDefaultPlane(page, cmdBar, scene, '-YZ', fs, folderSetupFn)
     })
   }
 )
@@ -239,10 +193,10 @@ profile001 = startProfile(sketch001, at = [-5, -5])
   |> tangentialArc(end = [50, 50])
 `
       await folderSetupFn(async (dir: string) => {
-        const projectDir = path.join(dir, 'demo-project')
+        const projectDir = await fs.join(dir, 'demo-project')
         await fs.mkdir(projectDir, { recursive: true })
         await fs.writeFile(
-          path.join(projectDir, 'main.kcl'),
+          await fs.join(projectDir, 'main.kcl'),
           new TextEncoder().encode(code)
         )
       })
@@ -272,7 +226,6 @@ profile001 = startProfile(sketch001, at = [-5, -5])
 
     test('Millimeter scale', async ({
       page,
-      context,
       cmdBar,
       scene,
       toolbar,
@@ -296,13 +249,13 @@ profile001 = startProfile(sketch001, at = [-5, -5])
 `
 
       await folderSetupFn(async (dir: string) => {
-        const projectDir = path.join(dir, 'demo-project')
+        const projectDir = await fs.join(dir, 'demo-project')
         await fs.mkdir(projectDir, { recursive: true })
         await fs.writeFile(
-          path.join(projectDir, 'main.kcl'),
+          await fs.join(projectDir, 'main.kcl'),
           new TextEncoder().encode(code)
         )
-        const tempSettingsFilePath = fs.resolve(
+        const tempSettingsFilePath = await fs.resolve(
           projectDir,
           '..',
           SETTINGS_FILE_NAME
@@ -340,7 +293,7 @@ profile001 = startProfile(sketch001, at = [-5, -5])
 test(
   'Sketch on face with none z-up',
   { tag: '@snapshot' },
-  async ({ page, context, cmdBar, scene, toolbar, fs, folderSetupFn }) => {
+  async ({ page, cmdBar, scene, toolbar, fs, folderSetupFn }) => {
     const code = `part001 = startSketchOn(-XZ)
   |> startProfile(at = [1.4, 2.47])
   |> line(end = [9.31, 10.55], tag = $seg01)
@@ -355,10 +308,10 @@ part002 = startSketchOn(part001, face = seg01)
   |> extrude(length = ${KCL_DEFAULT_LENGTH})
 `
     await folderSetupFn(async (dir: string) => {
-      const projectDir = path.join(dir, 'demo-project')
+      const projectDir = await fs.join(dir, 'demo-project')
       await fs.mkdir(projectDir, { recursive: true })
       await fs.writeFile(
-        path.join(projectDir, 'main.kcl'),
+        await fs.join(projectDir, 'main.kcl'),
         new TextEncoder().encode(code)
       )
     })
@@ -395,7 +348,7 @@ part002 = startSketchOn(part001, face = seg01)
 test(
   'Zoom to fit on load - solid 2d',
   { tag: '@snapshot' },
-  async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
+  async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
     const code = `part001 = startSketchOn(XY)
   |> startProfile(at = [-10, -10])
   |> line(end = [20, 0])
@@ -404,10 +357,10 @@ test(
   |> close()
 `
     await folderSetupFn(async (dir: string) => {
-      const projectDir = path.join(dir, 'demo-project')
+      const projectDir = await fs.join(dir, 'demo-project')
       await fs.mkdir(projectDir, { recursive: true })
       await fs.writeFile(
-        path.join(projectDir, 'main.kcl'),
+        await fs.join(projectDir, 'main.kcl'),
         new TextEncoder().encode(code)
       )
     })
@@ -431,7 +384,7 @@ test(
 test(
   'Zoom to fit on load - solid 3d',
   { tag: '@snapshot' },
-  async ({ page, context, cmdBar, scene, fs, folderSetupFn }) => {
+  async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
     const code = `part001 = startSketchOn(XY)
   |> startProfile(at = [-10, -10])
   |> line(end = [20, 0])
@@ -441,10 +394,10 @@ test(
   |> extrude(length = 10)
 `
     await folderSetupFn(async (dir: string) => {
-      const projectDir = path.join(dir, 'demo-project')
+      const projectDir = await fs.join(dir, 'demo-project')
       await fs.mkdir(projectDir, { recursive: true })
       await fs.writeFile(
-        path.join(projectDir, 'main.kcl'),
+        await fs.join(projectDir, 'main.kcl'),
         new TextEncoder().encode(code)
       )
     })
@@ -546,14 +499,7 @@ test.describe('Grid visibility', { tag: '@snapshot' }, () => {
     })
   })
 
-  test('Grid turned on', async ({
-    page,
-    context,
-    cmdBar,
-    scene,
-    fs,
-    folderSetupFn,
-  }) => {
+  test('Grid turned on', async ({ page, cmdBar, scene, fs, folderSetupFn }) => {
     const tomlStr = settingsToToml({
       settings: {
         ...TEST_SETTINGS,
@@ -564,13 +510,13 @@ test.describe('Grid visibility', { tag: '@snapshot' }, () => {
       },
     })
     await folderSetupFn(async (dir: string) => {
-      const projectDir = path.join(dir, 'demo-project')
+      const projectDir = await fs.join(dir, 'demo-project')
       await fs.mkdir(projectDir, { recursive: true })
       await fs.writeFile(
-        path.join(projectDir, 'main.kcl'),
+        await fs.join(projectDir, 'main.kcl'),
         new TextEncoder().encode('')
       )
-      const tempSettingsFilePath = fs.resolve(
+      const tempSettingsFilePath = await fs.resolve(
         projectDir,
         '..',
         SETTINGS_FILE_NAME
@@ -602,7 +548,6 @@ test.describe('Grid visibility', { tag: '@snapshot' }, () => {
 test.describe('code color goober', { tag: '@snapshot' }, () => {
   test('code color goober', async ({
     page,
-    context,
     scene,
     cmdBar,
     fs,
@@ -630,10 +575,10 @@ sweepSketch = startSketchOn(XY)
      )
 `
     await folderSetupFn(async (dir: string) => {
-      const projectDir = path.join(dir, 'demo-project')
+      const projectDir = await fs.join(dir, 'demo-project')
       await fs.mkdir(projectDir, { recursive: true })
       await fs.writeFile(
-        path.join(projectDir, 'main.kcl'),
+        await fs.join(projectDir, 'main.kcl'),
         new TextEncoder().encode(code)
       )
     })
@@ -648,7 +593,6 @@ sweepSketch = startSketchOn(XY)
   })
   test('code color goober works with single quotes', async ({
     page,
-    context,
     scene,
     cmdBar,
     fs,
@@ -676,10 +620,10 @@ sweepSketch = startSketchOn(XY)
      )
 `
     await folderSetupFn(async (dir: string) => {
-      const projectDir = path.join(dir, 'demo-project')
+      const projectDir = await fs.join(dir, 'demo-project')
       await fs.mkdir(projectDir, { recursive: true })
       await fs.writeFile(
-        path.join(projectDir, 'main.kcl'),
+        await fs.join(projectDir, 'main.kcl'),
         new TextEncoder().encode(code)
       )
     })
@@ -695,7 +639,6 @@ sweepSketch = startSketchOn(XY)
 
   test('code color goober opening window', async ({
     page,
-    context,
     scene,
     cmdBar,
     fs,
@@ -724,10 +667,10 @@ sweepSketch = startSketchOn(XY)
 `
 
     await folderSetupFn(async (dir: string) => {
-      const projectDir = path.join(dir, 'demo-project')
+      const projectDir = await fs.join(dir, 'demo-project')
       await fs.mkdir(projectDir, { recursive: true })
       await fs.writeFile(
-        path.join(projectDir, 'main.kcl'),
+        await fs.join(projectDir, 'main.kcl'),
         new TextEncoder().encode(code)
       )
     })

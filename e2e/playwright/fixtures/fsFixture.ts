@@ -1,8 +1,8 @@
-import { type IZooDesignStudioFS } from '@src/lib/fs-zds/interface'
+import { type PromisifiedZooDesignStudioFS } from '@src/lib/fs-zds/interface'
 import { type Page } from '@playwright/test'
 
 // We have to proxy fs calls to the page context.
-export const FsFixture = (page: Page): IZooDesignStudioFS => {
+export const FsFixture = (page: Page): PromisifiedZooDesignStudioFS => {
   return new Proxy(
     {},
     {
@@ -34,5 +34,5 @@ export const FsFixture = (page: Page): IZooDesignStudioFS => {
       // A necessary `as` since we're meta-programming and that's really out of TS's abilities to infer
       // window.fsZds is the interface we want to align with, and that's dynamically loaded.
     }
-  ) as IZooDesignStudioFS
+  ) as PromisifiedZooDesignStudioFS
 }

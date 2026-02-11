@@ -1,5 +1,4 @@
-import { type IZooDesignStudioFS } from '@src/lib/fs-zds/interface'
-import path from 'path'
+import type { PromisifiedZooDesignStudioFS } from '@src/lib/fs-zds/interface'
 import { FILE_EXT } from '@src/lib/constants'
 import * as nodeFsP from 'fs/promises'
 import { DefaultLayoutPaneID } from '@src/lib/layout/configs/default'
@@ -12,7 +11,7 @@ import {
 import { expect, test } from '@e2e/playwright/zoo-test'
 
 const exists = async (
-  fs: IZooDesignStudioFS,
+  fs: PromisifiedZooDesignStudioFS,
   filePath: string
 ): Promise<boolean> => {
   try {
@@ -35,12 +34,12 @@ test.describe('integrations tests', { tag: ['@desktop'] }, () => {
     fs,
   }) => {
     await folderSetupFn(async (dir) => {
-      const bracketDir = path.join(dir, 'test-sample')
+      const bracketDir = await fs.join(dir, 'test-sample')
       await fs.mkdir(bracketDir, { recursive: true })
       const testData = await nodeFsP.readFile(
         executorInputPath('e2e-can-sketch-on-chamfer.kcl')
       )
-      await fs.writeFile(path.join(bracketDir, 'main.kcl'), testData)
+      await fs.writeFile(await fs.join(bracketDir, 'main.kcl'), testData)
     })
 
     await test.step('setup test', async () => {
@@ -159,16 +158,19 @@ test.describe('when using the file tree to', { tag: ['@desktop'] }, () => {
     )
 
     await folderSetupFn(async (dir) => {
-      const cubeDir = path.join(dir, projectName)
+      const cubeDir = await fs.join(dir, projectName)
       await fs.mkdir(cubeDir, { recursive: true })
       const testData = await nodeFsP.readFile(executorInputPath('cube.kcl'))
-      await fs.writeFile(path.join(cubeDir, mainFile), new Uint8Array(testData))
+      await fs.writeFile(
+        await fs.join(cubeDir, mainFile),
+        new Uint8Array(testData)
+      )
 
       const testData2 = await nodeFsP.readFile(
         executorInputPath('cylinder.kcl')
       )
       await fs.writeFile(
-        path.join(cubeDir, secondFile),
+        await fs.join(cubeDir, secondFile),
         new Uint8Array(testData2)
       )
     })
@@ -322,12 +324,12 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
     cmdBar,
   }, testInfo) => {
     const { dir } = await folderSetupFn(async (dir) => {
-      await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
+      await fs.mkdir(await fs.join(dir, 'Test Project'), { recursive: true })
       const testData = await nodeFsP.readFile(
         executorInputPath('basic_fillet_cube_end.kcl')
       )
       await fs.writeFile(
-        path.join(dir, 'Test Project', 'main.kcl'),
+        await fs.join(dir, 'Test Project', 'main.kcl'),
         new Uint8Array(testData)
       )
 
@@ -335,7 +337,7 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
         executorInputPath('cylinder.kcl')
       )
       await fs.writeFile(
-        path.join(dir, 'Test Project', 'fileToRename.kcl'),
+        await fs.join(dir, 'Test Project', 'fileToRename.kcl'),
         new Uint8Array(testData2)
       )
     })
@@ -347,12 +349,12 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
     const projectLink = page.getByText('Test Project')
     const projectMenuButton = page.getByTestId('project-sidebar-toggle')
     const checkUnRenamedFS = async () => {
-      const filePath = path.join(dir, 'Test Project', 'fileToRename.kcl')
+      const filePath = await fs.join(dir, 'Test Project', 'fileToRename.kcl')
       return await exists(fs, filePath)
     }
     const newFileName = 'newFileName'
     const checkRenamedFS = async () => {
-      const filePath = path.join(dir, 'Test Project', `${newFileName}.kcl`)
+      const filePath = await fs.join(dir, 'Test Project', `${newFileName}.kcl`)
       return await exists(fs, filePath)
     }
     const fileToRename = u.locatorFile('fileToRename.kcl')
@@ -417,16 +419,19 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
     cmdBar,
   }, testInfo) => {
     const { dir } = await folderSetupFn(async (dir) => {
-      await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
+      await fs.mkdir(await fs.join(dir, 'Test Project'), { recursive: true })
       const testData = await nodeFsP.readFile(
         executorInputPath('basic_fillet_cube_end.kcl')
       )
-      await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
+      await fs.writeFile(
+        await fs.join(dir, 'Test Project', 'main.kcl'),
+        testData
+      )
       const testData2 = await nodeFsP.readFile(
         executorInputPath('cylinder.kcl')
       )
       await fs.writeFile(
-        path.join(dir, 'Test Project', 'fileToRename.kcl'),
+        await fs.join(dir, 'Test Project', 'fileToRename.kcl'),
         testData2
       )
     })
@@ -437,11 +442,11 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
     // Constants and locators
     const newFileName = 'newFileName'
     const checkUnRenamedFS = async () => {
-      const filePath = path.join(dir, 'Test Project', 'fileToRename.kcl')
+      const filePath = await fs.join(dir, 'Test Project', 'fileToRename.kcl')
       return await exists(fs, filePath)
     }
     const checkRenamedFS = async () => {
-      const filePath = path.join(dir, 'Test Project', `${newFileName}.kcl`)
+      const filePath = await fs.join(dir, 'Test Project', `${newFileName}.kcl`)
       return await exists(fs, filePath)
     }
     const projectLink = page.getByText('Test Project')
@@ -499,19 +504,27 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
     cmdBar,
   }, testInfo) => {
     const { dir } = await folderSetupFn(async (dir) => {
-      await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
-      await fs.mkdir(path.join(dir, 'Test Project', 'folderToRename'), {
+      await fs.mkdir(await fs.join(dir, 'Test Project'), { recursive: true })
+      await fs.mkdir(await fs.join(dir, 'Test Project', 'folderToRename'), {
         recursive: true,
       })
       const testData = await nodeFsP.readFile(
         executorInputPath('basic_fillet_cube_end.kcl')
       )
-      await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
+      await fs.writeFile(
+        await fs.join(dir, 'Test Project', 'main.kcl'),
+        testData
+      )
       const testData2 = await nodeFsP.readFile(
         executorInputPath('cylinder.kcl')
       )
       await fs.writeFile(
-        path.join(dir, 'Test Project', 'folderToRename', 'someFileWithin.kcl'),
+        await fs.join(
+          dir,
+          'Test Project',
+          'folderToRename',
+          'someFileWithin.kcl'
+        ),
         testData2
       )
     })
@@ -530,11 +543,11 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
     const renameInput = page.getByPlaceholder(originalFolderName)
     const newFolderName = 'newFolderName'
     const checkUnRenamedFolderFS = async () => {
-      const folderPath = path.join(dir, 'Test Project', originalFolderName)
+      const folderPath = await fs.join(dir, 'Test Project', originalFolderName)
       return await exists(fs, folderPath)
     }
     const checkRenamedFolderFS = async () => {
-      const folderPath = path.join(dir, 'Test Project', newFolderName)
+      const folderPath = await fs.join(dir, 'Test Project', newFolderName)
       return await exists(fs, folderPath)
     }
 
@@ -586,19 +599,27 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
     cmdBar,
   }, testInfo) => {
     const { dir } = await folderSetupFn(async (dir) => {
-      await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
-      await fs.mkdir(path.join(dir, 'Test Project', 'folderToRename'), {
+      await fs.mkdir(await fs.join(dir, 'Test Project'), { recursive: true })
+      await fs.mkdir(await fs.join(dir, 'Test Project', 'folderToRename'), {
         recursive: true,
       })
       const testData = await nodeFsP.readFile(
         executorInputPath('basic_fillet_cube_end.kcl')
       )
-      await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
+      await fs.writeFile(
+        await fs.join(dir, 'Test Project', 'main.kcl'),
+        testData
+      )
       const testData2 = await nodeFsP.readFile(
         executorInputPath('cylinder.kcl')
       )
       await fs.writeFile(
-        path.join(dir, 'Test Project', 'folderToRename', 'someFileWithin.kcl'),
+        await fs.join(
+          dir,
+          'Test Project',
+          'folderToRename',
+          'someFileWithin.kcl'
+        ),
         testData2
       )
     })
@@ -618,11 +639,11 @@ test.describe('Renaming in the file tree', { tag: ['@desktop'] }, () => {
     const renameInput = page.getByPlaceholder(originalFolderName)
     const newFolderName = 'newFolderName'
     const checkUnRenamedFolderFS = async () => {
-      const folderPath = path.join(dir, 'Test Project', originalFolderName)
+      const folderPath = await fs.join(dir, 'Test Project', originalFolderName)
       return await exists(fs, folderPath)
     }
     const checkRenamedFolderFS = async () => {
-      const folderPath = path.join(dir, 'Test Project', newFolderName)
+      const folderPath = await fs.join(dir, 'Test Project', newFolderName)
       return await exists(fs, folderPath)
     }
 
@@ -683,17 +704,20 @@ test.describe(
       { tag: '@windows' },
       async ({ page, folderSetupFn, scene, cmdBar, fs }, testInfo) => {
         await folderSetupFn(async (dir) => {
-          const testDir = path.join(dir, 'testProject')
+          const testDir = await fs.join(dir, 'testProject')
           await fs.mkdir(testDir, { recursive: true })
           const testData = await nodeFsP.readFile(
             executorInputPath('cylinder.kcl')
           )
-          await fs.writeFile(path.join(testDir, 'main.kcl'), testData)
+          await fs.writeFile(await fs.join(testDir, 'main.kcl'), testData)
 
           const testData2 = await nodeFsP.readFile(
             executorInputPath('basic_fillet_cube_end.kcl')
           )
-          await fs.writeFile(path.join(testDir, 'fileToDelete.kcl'), testData2)
+          await fs.writeFile(
+            await fs.join(testDir, 'fileToDelete.kcl'),
+            testData2
+          )
         })
         const u = await getUtils(page)
         await page.setViewportSize({ width: 1200, height: 500 })
@@ -745,20 +769,23 @@ test.describe(
       cmdBar,
     }, testInfo) => {
       await folderSetupFn(async (dir) => {
-        await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
-        await fs.mkdir(path.join(dir, 'Test Project', 'folderToDelete'), {
+        await fs.mkdir(await fs.join(dir, 'Test Project'), { recursive: true })
+        await fs.mkdir(await fs.join(dir, 'Test Project', 'folderToDelete'), {
           recursive: true,
         })
         const testData = await nodeFsP.readFile(
           executorInputPath('basic_fillet_cube_end.kcl')
         )
-        await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
+        await fs.writeFile(
+          await fs.join(dir, 'Test Project', 'main.kcl'),
+          testData
+        )
 
         const testData2 = await nodeFsP.readFile(
           executorInputPath('cylinder.kcl')
         )
         await fs.writeFile(
-          path.join(
+          await fs.join(
             dir,
             'Test Project',
             'folderToDelete',
@@ -813,20 +840,23 @@ test.describe(
       cmdBar,
     }, testInfo) => {
       await folderSetupFn(async (dir) => {
-        await fs.mkdir(path.join(dir, 'Test Project'), { recursive: true })
-        await fs.mkdir(path.join(dir, 'Test Project', 'folderToDelete'), {
+        await fs.mkdir(await fs.join(dir, 'Test Project'), { recursive: true })
+        await fs.mkdir(await fs.join(dir, 'Test Project', 'folderToDelete'), {
           recursive: true,
         })
         const testData = await nodeFsP.readFile(
           executorInputPath('basic_fillet_cube_end.kcl')
         )
-        await fs.writeFile(path.join(dir, 'Test Project', 'main.kcl'), testData)
+        await fs.writeFile(
+          await fs.join(dir, 'Test Project', 'main.kcl'),
+          testData
+        )
 
         const testData2 = await nodeFsP.readFile(
           executorInputPath('cylinder.kcl')
         )
         await fs.writeFile(
-          path.join(
+          await fs.join(
             dir,
             'Test Project',
             'folderToDelete',
@@ -887,17 +917,17 @@ test(
   async ({ folderSetupFn, page, fs, scene, cmdBar }, testInfo) => {
     const TEST_PROJECT_NAME = 'Test Project'
     const { dir: projectsDirName } = await folderSetupFn(async (dir) => {
-      await fs.mkdir(path.join(dir, TEST_PROJECT_NAME), {
+      await fs.mkdir(await fs.join(dir, TEST_PROJECT_NAME), {
         recursive: true,
       })
-      await fs.mkdir(path.join(dir, TEST_PROJECT_NAME, 'folderToDelete'), {
+      await fs.mkdir(await fs.join(dir, TEST_PROJECT_NAME, 'folderToDelete'), {
         recursive: true,
       })
       const testData = await nodeFsP.readFile(
         executorInputPath('basic_fillet_cube_end.kcl')
       )
       await fs.writeFile(
-        path.join(dir, TEST_PROJECT_NAME, 'main.kcl'),
+        await fs.join(dir, TEST_PROJECT_NAME, 'main.kcl'),
         testData
       )
 
@@ -905,7 +935,7 @@ test(
         executorInputPath('cylinder.kcl')
       )
       await fs.writeFile(
-        path.join(
+        await fs.join(
           dir,
           TEST_PROJECT_NAME,
           'folderToDelete',
@@ -939,7 +969,7 @@ test(
     // Point of divergence. Delete the project folder and see if it goes back
     // to the home view.
     await test.step('Delete projectsDirName/<project-name> externally', async () => {
-      await fs.rm(path.join(projectsDirName, TEST_PROJECT_NAME), {
+      await fs.rm(await fs.join(projectsDirName, TEST_PROJECT_NAME), {
         recursive: true,
         force: true,
       })
@@ -965,17 +995,17 @@ test.describe('Drag and drop moves are undoable', { tag: ['@desktop'] }, () => {
     cmdBar,
   }) => {
     await folderSetupFn(async (dir) => {
-      const projectDir = path.join(dir, 'Drag File Project')
-      await fs.mkdir(path.join(projectDir, 'target'), { recursive: true })
+      const projectDir = await fs.join(dir, 'Drag File Project')
+      await fs.mkdir(await fs.join(projectDir, 'target'), { recursive: true })
       const testData = await nodeFsP.readFile(
         executorInputPath('basic_fillet_cube_end.kcl')
       )
-      await fs.writeFile(path.join(projectDir, 'main.kcl'), testData)
+      await fs.writeFile(await fs.join(projectDir, 'main.kcl'), testData)
 
       const testData2 = await nodeFsP.readFile(
         executorInputPath('cylinder.kcl')
       )
-      await fs.writeFile(path.join(projectDir, 'fileToMove.kcl'), testData2)
+      await fs.writeFile(await fs.join(projectDir, 'fileToMove.kcl'), testData2)
     })
 
     const u = await getUtils(page)
@@ -1021,23 +1051,23 @@ test.describe('Drag and drop moves are undoable', { tag: ['@desktop'] }, () => {
     cmdBar,
   }) => {
     await folderSetupFn(async (dir) => {
-      const projectDir = path.join(dir, 'Drag Folder Project')
-      await fs.mkdir(path.join(projectDir, 'folderToMove'), {
+      const projectDir = await fs.join(dir, 'Drag Folder Project')
+      await fs.mkdir(await fs.join(projectDir, 'folderToMove'), {
         recursive: true,
       })
-      await fs.mkdir(path.join(projectDir, 'targetFolder'), {
+      await fs.mkdir(await fs.join(projectDir, 'targetFolder'), {
         recursive: true,
       })
       const testData = await nodeFsP.readFile(
         executorInputPath('basic_fillet_cube_end.kcl')
       )
-      await fs.writeFile(path.join(projectDir, 'main.kcl'), testData)
+      await fs.writeFile(await fs.join(projectDir, 'main.kcl'), testData)
 
       const testData2 = await nodeFsP.readFile(
         executorInputPath('cylinder.kcl')
       )
       await fs.writeFile(
-        path.join(projectDir, 'folderToMove', 'inside.kcl'),
+        await fs.join(projectDir, 'folderToMove', 'inside.kcl'),
         testData2
       )
     })
@@ -1092,17 +1122,17 @@ test.describe(
       cmdBar,
     }, testInfo) => {
       await folderSetupFn(async (dir) => {
-        const testDir = path.join(dir, 'testProject')
+        const testDir = await fs.join(dir, 'testProject')
         await fs.mkdir(testDir, { recursive: true })
         const testData = await nodeFsP.readFile(
           executorInputPath('cylinder.kcl')
         )
-        await fs.writeFile(path.join(testDir, 'main.kcl'), testData)
+        await fs.writeFile(await fs.join(testDir, 'main.kcl'), testData)
 
         const testData2 = await nodeFsP.readFile(
           executorInputPath('basic_fillet_cube_end.kcl')
         )
-        await fs.writeFile(path.join(testDir, 'other.kcl'), testData2)
+        await fs.writeFile(await fs.join(testDir, 'other.kcl'), testData2)
       })
       const u = await getUtils(page)
       await page.setViewportSize({ width: 1200, height: 500 })
@@ -1161,17 +1191,17 @@ test.describe(
       cmdBar,
     }, testInfo) => {
       await folderSetupFn(async (dir) => {
-        const testDir = path.join(dir, 'testProject')
+        const testDir = await fs.join(dir, 'testProject')
         await fs.mkdir(testDir, { recursive: true })
         const testData = await nodeFsP.readFile(
           executorInputPath('cylinder.kcl')
         )
-        await fs.writeFile(path.join(testDir, 'main.kcl'), testData)
+        await fs.writeFile(await fs.join(testDir, 'main.kcl'), testData)
 
         const testData2 = await nodeFsP.readFile(
           executorInputPath('basic_fillet_cube_end.kcl')
         )
-        await fs.writeFile(path.join(testDir, 'other.kcl'), testData2)
+        await fs.writeFile(await fs.join(testDir, 'other.kcl'), testData2)
       })
       const u = await getUtils(page)
       await page.setViewportSize({ width: 1200, height: 500 })

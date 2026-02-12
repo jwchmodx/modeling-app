@@ -135,7 +135,7 @@ export function ProjectExplorerPane(props: AreaTypeComponentProps) {
         ToastInsert({
           onInsert: () => {
             const relativeFilePath = entry.path.replace(
-              projectRef.current?.path + '/',
+              projectRef.current?.path + fsZds.sep,
               ''
             )
             commandBarActor.send({

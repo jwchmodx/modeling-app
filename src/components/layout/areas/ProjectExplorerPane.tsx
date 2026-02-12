@@ -1,3 +1,4 @@
+import fsZds from '@src/lib/fs-zds'
 import type { Project } from '@src/lib/project'
 import type { FileExplorerEntry } from '@src/components/Explorer/utils'
 import type { IndexLoaderData } from '@src/lib/types'
